@@ -1,0 +1,30 @@
+# Secrets
+.env
+*.env
+.env.*
+!.env.example
+*credentials*
+*.lnk
+
+# Data and backups
+data/
+backups/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Flutter, Dart and Android build files
+build/
+.dart_tool/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+*psswerd*
+*passwd*
+*password*.txt
+secrets/

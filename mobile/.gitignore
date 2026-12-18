@@ -1,0 +1,12 @@
+.env
+*.env
+.env.*
+!.env.example
+*credentials*
+*.lnk
+data/
+backups/
+__pycache__/
+*.pyc
+venv/
+.venv/

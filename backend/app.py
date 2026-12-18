@@ -1,0 +1,72 @@
+import os
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify
+
+load_dotenv()
+
+from extensions import (
+    check_database_connection,
+    create_database_indexes,
+    get_recommender,
+)
+
+from routes import auth, recommend, trips, itinerary
+
+app = Flask(__name__)
+
+app.register_blueprint(auth.bp)
+app.register_blueprint(recommend.bp)
+app.register_blueprint(trips.bp)
+app.register_blueprint(itinerary.bp)
+
+
+@app.get("/api/health")
+def health():
+    try:
+        check_database_connection()
+
+        return jsonify({
+            "status": "ok",
+            "database": "connected",
+        }), 200
+
+    except Exception:
+        app.logger.exception("Database health check failed")
+
+        return jsonify({
+            "status": "error",
+            "database": "disconnected",
+        }), 503
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "Not found"}), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    app.logger.exception("Unhandled server error")
+
+    return jsonify({"error": "Server error"}), 500
+
+
+def initialize_database():
+    """Verify MongoDB and ensure indexes exist."""
+    check_database_connection()
+    create_database_indexes()
+
+
+if __name__ == "__main__":
+    initialize_database()
+
+    if os.getenv("PRELOAD_MODEL", "1") == "1":
+        get_recommender()
+
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=os.getenv("FLASK_DEBUG", "0") == "1",
+        use_reloader=False,
+    )

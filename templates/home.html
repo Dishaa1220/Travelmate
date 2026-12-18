@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Find your next destination</h4>
+
+<div class="card p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input id="q" class="form-control" placeholder="e.g. peaceful beach with good food">
+    </div>
+    <div class="col-md-3">
+      <input id="city" class="form-control" placeholder="City (optional)">
+    </div>
+    <div class="col-md-3">
+      <input id="minr" type="number" step="0.1" min="0" max="5"
+             class="form-control" placeholder="Min rating">
+    </div>
+  </div>
+  <button class="btn btn-primary mt-3" onclick="search()">Recommend</button>
+</div>
+
+<div class="card p-3 mb-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-6"><select id="tripSelect" class="form-select"></select></div>
+    <div class="col-md-3">
+      <input id="day" type="number" min="1" value="1" class="form-control" title="Day number">
+    </div>
+    <div class="col-md-3"><a href="{{ url_for('trips') }}">Manage trips</a></div>
+  </div>
+  <small class="text-muted mt-1">Choose a trip and a day, then press "Add to trip" on a result.</small>
+</div>
+
+<div id="msg"></div>
+<div id="results"></div>
+
+<script>
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showMsg(text, type) {
+  document.getElementById('msg').innerHTML =
+    `<div class="alert alert-${type} py-2">${esc(text)}</div>`;
+}
+
+async function loadTrips() {
+  const sel = document.getElementById('tripSelect');
+  const res = await fetch('/api/my_trips');
+  const trips = await res.json();
+  if (!trips.length) {
+    sel.innerHTML = '<option value="">No trips yet - create one in My Trips</option>';
+    return;
+  }
+  sel.innerHTML = trips.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+}
+
+async function search() {
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const params = new URLSearchParams({ q });
+  const city = document.getElementById('city').value.trim();
+  const minr = document.getElementById('minr').value;
+  if (city) params.append('city', city);
+  if (minr) params.append('min_rating', minr);
+
+  const box = document.getElementById('results');
+  box.innerHTML = '<p>Searching...</p>';
+  const res = await fetch('/api/recommend?' + params.toString());
+  const data = await res.json();
+
+  if (!data.length) {
+    box.innerHTML = '<p>No places found. Try different words.</p>';
+    return;
+  }
+  box.innerHTML = data.map(p => {
+    const fee = p.entrance_fee_inr == null ? 'N/A'
+              : (p.entrance_fee_inr === 0 ? 'Free' : '₹' + p.entrance_fee_inr);
+    return `
+      <div class="card mb-2"><div class="card-body">
+        <h5 class="card-title mb-1">${esc(p.name)}</h5>
+        <div class="text-muted">${esc(p.city)}${p.state ? ', ' + esc(p.state) : ''} | ${esc(p.category)}</div>
+        <div class="mt-1">Rating: ${p.rating ?? 'N/A'} &nbsp;|&nbsp; Entry: ${fee}
+          &nbsp;|&nbsp; Best time: ${esc(p.best_time_to_visit ?? 'N/A')}</div>
+        <button class="btn btn-sm btn-outline-primary mt-2"
+                onclick="addToTrip('${p._id}')">+ Add to trip</button>
+      </div></div>`;
+  }).join('');
+}
+
+async function addToTrip(placeId) {
+  const tripId = document.getElementById('tripSelect').value;
+  if (!tripId) { showMsg('Create a trip first in My Trips.', 'warning'); return; }
+  const day = document.getElementById('day').value || 1;
+  const res = await fetch(`/api/trips/${tripId}/add_place`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ place_id: placeId, day_number: day })
+  });
+  const data = await res.json();
+  showMsg(data.message, data.ok ? 'success' : 'warning');
+}
+
+loadTrips();
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+Flask
+python-dotenv
+pymongo
+pandas
+scikit-learn
+PyJWT
+requests

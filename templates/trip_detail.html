@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{ url_for('trips') }}">&larr; My Trips</a>
+<h4 class="mt-2">{{ trip.trip_name }}</h4>
+<p class="text-muted">
+  {{ count }} places | Total entry fees: ₹{{ total_fee }} per person
+  <a class="btn btn-sm btn-primary ms-2" href="{{ url_for('home') }}">+ Add places</a>
+</p>
+
+{% if days %}
+  {% for day, day_items in days %}
+  <div class="card mb-3">
+    <div class="card-header fw-bold">Day {{ day }}</div>
+    <ul class="list-group list-group-flush">
+      {% for i in day_items %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          {{ i.place.name }}
+          <small class="text-muted">({{ i.place.city }}, {{ i.place.category }})</small><br>
+          <small>
+            Rating {{ i.place.rating or 'N/A' }}
+            | Entry
+            {% if i.place.entrance_fee_inr is none %}N/A
+            {% elif i.place.entrance_fee_inr == 0 %}Free
+            {% else %}₹{{ i.place.entrance_fee_inr|int }}{% endif %}
+            {% if i.place.time_needed_hrs %}| about {{ i.place.time_needed_hrs }} hrs{% endif %}
+          </small>
+        </div>
+        <form method="post"
+              action="{{ url_for('remove_place', trip_id=trip['_id']|string, tp_id=i['_id']|string) }}">
+          <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+{% else %}
+  <p>No places yet. Search for places and add them to this trip.</p>
+{% endif %}
+{% endblock %}
