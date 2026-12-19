@@ -11,7 +11,8 @@ from extensions import (
     get_recommender,
 )
 
-from routes import auth, recommend, trips, itinerary
+from routes import auth, recommend, trips, itinerary, trip_tools
+
 
 app = Flask(__name__)
 
@@ -19,6 +20,7 @@ app.register_blueprint(auth.bp)
 app.register_blueprint(recommend.bp)
 app.register_blueprint(trips.bp)
 app.register_blueprint(itinerary.bp)
+app.register_blueprint(trip_tools.bp)
 
 
 @app.get("/api/health")

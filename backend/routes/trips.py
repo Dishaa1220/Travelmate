@@ -1,4 +1,3 @@
-
 from datetime import datetime, date, time, timezone
 
 from bson import ObjectId
@@ -59,6 +58,22 @@ def parse_date(value):
 
 def json_error(message, status=400):
     return jsonify({"error": message}), status
+
+
+def place_coords(place):
+    """Return (lat, lon) from a place document, or (None, None)."""
+    lat = place.get("latitude", place.get("lat"))
+    lon = place.get("longitude", place.get("lon", place.get("lng")))
+
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None, None
+
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None, None
+
+    return lat, lon
 
 
 def rewrite_day_order(trip_id, day_number, ordered_ids):
@@ -203,6 +218,11 @@ def trip_detail(trip_id):
                 "rating": 1,
                 "entrance_fee_inr": 1,
                 "time_needed_hrs": 1,
+                "latitude": 1,
+                "longitude": 1,
+                "lat": 1,
+                "lon": 1,
+                "lng": 1,
             },
         )
     }
@@ -222,6 +242,7 @@ def trip_detail(trip_id):
             total_fee += fee
 
         day_number = item.get("day_number", 1)
+        lat, lon = place_coords(place)
 
         days.setdefault(day_number, []).append({
             "id": str(item["_id"]),
@@ -232,6 +253,8 @@ def trip_detail(trip_id):
             "rating": place.get("rating"),
             "entrance_fee_inr": place.get("entrance_fee_inr"),
             "time_needed_hrs": place.get("time_needed_hrs"),
+            "latitude": lat,
+            "longitude": lon,
         })
 
     return jsonify({

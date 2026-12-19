@@ -1,8 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
 import '../utils.dart';
+import '../services/trip_tools_service.dart';
+import 'trip_tools_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -60,6 +61,49 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         });
       }
     }
+  }
+
+  // Opens the Weather / Packing / Budget screen for this trip.
+  void _openTripTools(List<dynamic> days) {
+    // Try to find coordinates from the trip's places (if the API returns them).
+    double? lat;
+    double? lon;
+    for (final day in days) {
+      final dayPlaces = day['places'] as List<dynamic>? ?? [];
+      for (final p in dayPlaces) {
+        final la = double.tryParse('${p['latitude'] ?? p['lat'] ?? ''}');
+        final lo =
+            double.tryParse('${p['longitude'] ?? p['lon'] ?? p['lng'] ?? ''}');
+        if (la != null && lo != null) {
+          lat = la;
+          lon = lo;
+          break;
+        }
+      }
+      if (lat != null) break;
+    }
+
+    // Number of trip days: from the dates if possible, else from the day list.
+    int tripDays = days.length;
+    final start = DateTime.tryParse('${_trip?['start_date'] ?? ''}');
+    final end = DateTime.tryParse('${_trip?['end_date'] ?? ''}');
+    if (start != null && end != null) {
+      tripDays = end.difference(start).inDays + 1;
+    }
+    if (tripDays < 1) tripDays = 1;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TripToolsScreen(
+          service: TripToolsService(days: tripDays, lat: lat, lon: lon),
+          tripId: widget.tripId,
+          lat: lat,
+          lon: lon,
+          days: tripDays,
+        ),
+      ),
+    );
   }
 
   Future<void> _remove(String tripPlaceId) async {
@@ -312,6 +356,15 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   '$count places  •  '
                   'Entry fees: ₹${trip['total_entry_fees']} per person',
                 ),
+              ),
+            ),
+            // NEW: opens Weather / Packing / Budget
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.build),
+                label: const Text('Trip tools: weather, packing, budget'),
+                onPressed: () => _openTripTools(days),
               ),
             ),
             if (days.isEmpty)
