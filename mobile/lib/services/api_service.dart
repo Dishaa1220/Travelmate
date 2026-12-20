@@ -1,12 +1,10 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 
@@ -15,186 +13,105 @@ class ApiException implements Exception {
   final int? statusCode;
   final String? code;
 
-  ApiException(
-    this.message, {
-    this.statusCode,
-    this.code,
-  });
+  ApiException(this.message, {this.statusCode, this.code});
 
   @override
   String toString() => message;
 }
 
+/// Talks to the Flask backend. Login itself is handled by Firebase
+/// (see auth_service.dart); this class attaches the Firebase ID token
+/// to every request.
 class ApiService {
-  ApiService._();
+  ApiService._() {
+    FirebaseAuth.instance.authStateChanges().listen((user) {
+      authState.value = user != null;
+    });
+  }
 
   static final ApiService instance = ApiService._();
 
-  static const String _tokenStorageKey = 'auth_token';
+  final ValueNotifier<bool> authState =
+      ValueNotifier<bool>(FirebaseAuth.instance.currentUser != null);
 
-  final FlutterSecureStorage _secureStorage =
-      const FlutterSecureStorage();
+  User? get _user => FirebaseAuth.instance.currentUser;
 
-  final ValueNotifier<bool> authState = ValueNotifier<bool>(false);
+  bool get isLoggedIn => _user != null;
+  String? get userName => _user?.displayName;
+  String? get userEmail => _user?.email;
+  String? get userId => _user?.uid;
 
-  String? _token;
-  String? userName;
-  String? userEmail;
-  String? userId;
-
-  bool get isLoggedIn => _token != null && _token!.isNotEmpty;
-
-  Future<void> loadSession() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    var savedToken =
-        await _secureStorage.read(key: _tokenStorageKey);
-
-    final legacyToken = prefs.getString('token');
-
-    if ((savedToken == null || savedToken.isEmpty) &&
-        legacyToken != null &&
-        legacyToken.isNotEmpty) {
-      await _secureStorage.write(
-        key: _tokenStorageKey,
-        value: legacyToken,
-      );
-      savedToken = legacyToken;
-    }
-
-    await prefs.remove('token');
-
-    _token = savedToken;
-    userName = prefs.getString('user_name');
-    userEmail = prefs.getString('user_email');
-    userId = prefs.getString('user_id');
-
-    authState.value = isLoggedIn;
-  }
-
-  Future<void> _saveSession(
-    String token,
-    Map<String, dynamic> user, {
-    bool remember = true,
-  }) async {
-    _token = token;
-    _setUser(user);
-
-    final prefs = await SharedPreferences.getInstance();
-
-    if (remember) {
-      await _secureStorage.write(
-        key: _tokenStorageKey,
-        value: token,
-      );
-
-      if (userName != null) {
-        await prefs.setString('user_name', userName!);
-      }
-
-      if (userEmail != null) {
-        await prefs.setString('user_email', userEmail!);
-      }
-
-      if (userId != null) {
-        await prefs.setString('user_id', userId!);
-      }
-    } else {
-      await _secureStorage.delete(key: _tokenStorageKey);
-      await prefs.remove('user_name');
-      await prefs.remove('user_email');
-      await prefs.remove('user_id');
-    }
-
-    authState.value = isLoggedIn;
-  }
-
-  void _setUser(Map<String, dynamic> user) {
-    userName = user['name']?.toString();
-    userEmail = user['email']?.toString();
-    userId = user['id']?.toString();
-  }
+  /// Kept so old code that calls it still compiles. Firebase restores the
+  /// session by itself, so there is nothing to load.
+  Future<void> loadSession() async {}
 
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await _secureStorage.delete(key: _tokenStorageKey);
-    await prefs.remove('token');
-    await prefs.remove('user_name');
-    await prefs.remove('user_email');
-    await prefs.remove('user_id');
-
-    _token = null;
-    userName = null;
-    userEmail = null;
-    userId = null;
-
-    authState.value = false;
+    await FirebaseAuth.instance.signOut();
   }
 
-  Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        if (_token != null) 'Authorization': 'Bearer $_token',
-      };
+  // ---------------------------------------------------------------- HTTP
 
-  Future<dynamic> get(
-    String path, {
-    Map<String, String>? query,
-  }) {
-    final uri = Uri.parse('${Config.baseUrl}$path')
-        .replace(queryParameters: query);
-
-    return _send(() => http.get(uri, headers: _headers));
+  Future<dynamic> get(String path, {Map<String, String>? query}) {
+    final uri =
+        Uri.parse('${Config.baseUrl}$path').replace(queryParameters: query);
+    return _request('GET', uri);
   }
 
-  Future<dynamic> post(
-    String path,
-    Map<String, dynamic> body,
-  ) {
-    final uri = Uri.parse('${Config.baseUrl}$path');
+  Future<dynamic> post(String path, Map<String, dynamic> body) =>
+      _request('POST', Uri.parse('${Config.baseUrl}$path'), body: body);
 
-    return _send(
-      () => http.post(
-        uri,
-        headers: _headers,
-        body: jsonEncode(body),
-      ),
-    );
+  Future<dynamic> put(String path, Map<String, dynamic> body) =>
+      _request('PUT', Uri.parse('${Config.baseUrl}$path'), body: body);
+
+  Future<dynamic> delete(String path) =>
+      _request('DELETE', Uri.parse('${Config.baseUrl}$path'));
+
+  Future<Map<String, String>> _headers({bool forceRefresh = false}) async {
+    final token = await _user?.getIdToken(forceRefresh);
+    return {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
   }
 
-  Future<dynamic> put(
-    String path,
-    Map<String, dynamic> body,
-  ) {
-    final uri = Uri.parse('${Config.baseUrl}$path');
+  Future<http.Response> _once(
+    String method,
+    Uri uri,
+    Map<String, dynamic>? body, {
+    bool forceRefresh = false,
+  }) async {
+    final headers = await _headers(forceRefresh: forceRefresh);
+    final encoded = body == null ? null : jsonEncode(body);
 
-    return _send(
-      () => http.put(
-        uri,
-        headers: _headers,
-        body: jsonEncode(body),
-      ),
-    );
+    switch (method) {
+      case 'POST':
+        return http.post(uri, headers: headers, body: encoded);
+      case 'PUT':
+        return http.put(uri, headers: headers, body: encoded);
+      case 'DELETE':
+        return http.delete(uri, headers: headers);
+      default:
+        return http.get(uri, headers: headers);
+    }
   }
 
-  Future<dynamic> delete(String path) {
-    final uri = Uri.parse('${Config.baseUrl}$path');
-
-    return _send(
-      () => http.delete(uri, headers: _headers),
-    );
-  }
-
-  Future<dynamic> _send(
-    Future<http.Response> Function() call,
-  ) async {
+  Future<dynamic> _request(
+    String method,
+    Uri uri, {
+    Map<String, dynamic>? body,
+  }) async {
     try {
-      final response = await call().timeout(
-        const Duration(seconds: 30),
-      );
+      const timeout = Duration(seconds: 30);
+
+      var response = await _once(method, uri, body).timeout(timeout);
+
+      // An expired token returns 401: get a fresh one and retry once.
+      if (response.statusCode == 401 && isLoggedIn) {
+        response = await _once(method, uri, body, forceRefresh: true)
+            .timeout(timeout);
+      }
 
       dynamic data;
-
       if (response.body.isNotEmpty) {
         try {
           data = jsonDecode(response.body);
@@ -207,66 +124,47 @@ class ApiService {
         }
       }
 
-      if (response.statusCode == 401 && isLoggedIn) {
-        await logout();
-
-        throw ApiException(
-          'Your session has expired. Please log in again.',
-          statusCode: 401,
-          code: 'session_expired',
-        );
-      }
-
-      if (response.statusCode >= 200 &&
-          response.statusCode < 300) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         return data;
       }
 
-      final serverMessage = data is Map
-          ? (data['error'] ?? data['message'])?.toString()
-          : null;
+      final serverMessage =
+          data is Map ? (data['error'] ?? data['message'])?.toString() : null;
 
       throw ApiException(
-        _getErrorMessage(
-          response.statusCode,
-          serverMessage,
-        ),
+        _errorMessage(response.statusCode, serverMessage),
         statusCode: response.statusCode,
         code: 'http_${response.statusCode}',
       );
     } on ApiException {
       rethrow;
-    } on TimeoutException {
+    } on FirebaseAuthException {
       throw ApiException(
-        'The request timed out. Please try again.',
-        code: 'timeout',
+        'Your session has expired. Please log in again.',
+        statusCode: 401,
+        code: 'session_expired',
       );
+    } on TimeoutException {
+      throw ApiException('The request timed out. Please try again.',
+          code: 'timeout');
     } on SocketException {
       throw ApiException(
         'Cannot connect to the server. Check your internet connection.',
         code: 'network_error',
       );
     } on http.ClientException {
-      throw ApiException(
-        'A network error occurred. Please try again.',
-        code: 'network_error',
-      );
-    } catch (e) {
-      throw ApiException(
-        'Something went wrong. Please try again.',
-        code: 'unknown_error',
-      );
+      throw ApiException('A network error occurred. Please try again.',
+          code: 'network_error');
+    } catch (_) {
+      throw ApiException('Something went wrong. Please try again.',
+          code: 'unknown_error');
     }
   }
 
-  String _getErrorMessage(
-    int statusCode,
-    String? serverMessage,
-  ) {
+  String _errorMessage(int statusCode, String? serverMessage) {
     if (serverMessage != null && serverMessage.trim().isNotEmpty) {
       return serverMessage;
     }
-
     switch (statusCode) {
       case 400:
         return 'Invalid request. Please check your information.';
@@ -293,87 +191,35 @@ class ApiService {
     }
   }
 
-  // Authentication
+  // ------------------------------------------------------------- Profile
 
-  Future<void> register(
-    String name,
-    String email,
-    String password,
-  ) async {
-    final data = await post('/auth/register', {
-      'name': name.trim(),
-      'email': email.trim(),
-      'password': password,
-    });
-
-    await _saveSession(
-      data['token'].toString(),
-      Map<String, dynamic>.from(data['user'] as Map),
-    );
-  }
-
-  Future<void> login(
-    String email,
-    String password, {
-    bool remember = true,
-  }) async {
-    final data = await post('/auth/login', {
-      'email': email.trim(),
-      'password': password,
-    });
-
-    await _saveSession(
-      data['token'].toString(),
-      Map<String, dynamic>.from(data['user'] as Map),
-      remember: remember,
-    );
-  }
-
-  // Profile
-
+  /// Read from Firebase, so no backend call is needed.
   Future<Map<String, dynamic>> fetchMyProfile() async {
-    final data = await get('/auth/me');
-
-    final user = Map<String, dynamic>.from(data as Map);
-
-    _setUser(user);
-    await _persistProfileCache(user);
-
-    return user;
+    final user = _user;
+    if (user == null) {
+      throw ApiException('Please log in again.', code: 'session_expired');
+    }
+    await user.reload();
+    final fresh = FirebaseAuth.instance.currentUser ?? user;
+    return {
+      'id': fresh.uid,
+      'name': fresh.displayName ?? '',
+      'email': fresh.email ?? '',
+    };
   }
 
+  /// Only the name can be changed here. Changing a Firebase email needs a
+  /// verification step, so the email field is read-only in the profile screen.
   Future<Map<String, dynamic>> updateMyProfile({
     required String name,
     required String email,
   }) async {
-    final data = await put('/auth/me', {
-      'name': name.trim(),
-      'email': email.trim(),
-    });
-
-    final user = Map<String, dynamic>.from(data as Map);
-
-    _setUser(user);
-    await _persistProfileCache(user);
-
-    return user;
-  }
-
-  Future<void> _persistProfileCache(
-    Map<String, dynamic> user,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    if (userName != null) {
-      await prefs.setString('user_name', userName!);
+    final user = _user;
+    if (user == null) {
+      throw ApiException('Please log in again.', code: 'session_expired');
     }
-
-    if (userEmail != null) {
-      await prefs.setString('user_email', userEmail!);
-    }
-
-    if (userId != null) {
-      await prefs.setString('user_id', userId!);
-    }
+    await user.updateDisplayName(name.trim());
+    await user.reload();
+    return fetchMyProfile();
   }
 }

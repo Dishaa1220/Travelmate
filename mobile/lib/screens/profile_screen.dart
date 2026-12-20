@@ -244,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             TextFormField(
               controller: _emailController,
-              enabled: !_saving && !_loggingOut,
+              enabled: false,
               keyboardType: TextInputType.emailAddress,
               textCapitalization: TextCapitalization.none,
               decoration: const InputDecoration(

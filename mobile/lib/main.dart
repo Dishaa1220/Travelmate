@@ -1,59 +1,20 @@
-
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
-import 'services/api_service.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await ApiService.instance.loadSession();
-
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const TravelMateApp());
 }
 
-class TravelMateApp extends StatefulWidget {
+class TravelMateApp extends StatelessWidget {
   const TravelMateApp({super.key});
-
-  @override
-  State<TravelMateApp> createState() => _TravelMateAppState();
-}
-
-class _TravelMateAppState extends State<TravelMateApp> {
-  final ApiService _apiService = ApiService.instance;
-
-  @override
-  void initState() {
-    super.initState();
-    _apiService.authState.addListener(_handleAuthChange);
-  }
-
-  @override
-  void dispose() {
-    _apiService.authState.removeListener(_handleAuthChange);
-    super.dispose();
-  }
-
-  void _handleAuthChange() {
-    if (!mounted) return;
-
-    if (!_apiService.authState.value) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-
-        final navigator = Navigator.of(context);
-
-        navigator.pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => const LoginScreen(),
-          ),
-          (route) => false,
-        );
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +22,19 @@ class _TravelMateAppState extends State<TravelMateApp> {
       title: 'TravelMate',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: _apiService.isLoggedIn
-          ? const HomeScreen()
-          : const LoginScreen(),
+      // Shows HomeScreen while signed in and LoginScreen otherwise.
+      // Login, register and logout switch screens automatically.
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return snapshot.hasData ? const HomeScreen() : const LoginScreen();
+        },
+      ),
     );
   }
 }

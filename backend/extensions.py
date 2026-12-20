@@ -41,6 +41,11 @@ def create_database_indexes():
         [("email", ASCENDING)],
         unique=True,
     )
+    db.users.create_index(
+        [("firebase_uid", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"firebase_uid": {"$type": "string"}},
+    )
 
     db.trips.create_index(
         [("user_id", ASCENDING), ("created_at", -1)]

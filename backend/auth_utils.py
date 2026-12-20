@@ -1,54 +1,65 @@
-import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from functools import wraps
 
-import jwt
-from dotenv import load_dotenv
-from flask import g, jsonify, request
+from flask import g, jsonify
+from pymongo.errors import DuplicateKeyError
 
-load_dotenv()
-
-
-def _secret_key():
-    secret = os.getenv("SECRET_KEY")
-    if not secret or len(secret) < 32:
-        raise RuntimeError(
-            "SECRET_KEY must be set in backend/.env and contain at least 32 characters."
-        )
-    return secret
+from extensions import db
+from fb_auth import claims_from_request
 
 
-def create_token(user_id):
+def _get_or_create_user(claims):
+    """Map a Firebase user to a document in db.users and return its _id."""
+    uid = claims["uid"]
+    email = (claims.get("email") or "").strip().lower()
+    name = (claims.get("name") or "").strip() or (
+        email.split("@")[0] if email else "Traveller"
+    )
     now = datetime.now(timezone.utc)
-    payload = {
-        "sub": str(user_id),
-        "iat": now,
-        "exp": now + timedelta(days=7),
-    }
-    return jwt.encode(payload, _secret_key(), algorithm="HS256")
+
+    user = db.users.find_one({"firebase_uid": uid}, {"_id": 1})
+    if user:
+        return user["_id"]
+
+    # An account from the old login with the same email: link it, so its trips are kept.
+    if email:
+        old = db.users.find_one_and_update(
+            {"email": email, "firebase_uid": {"$exists": False}},
+            {"$set": {"firebase_uid": uid, "updated_at": now}},
+            projection={"_id": 1},
+        )
+        if old:
+            return old["_id"]
+
+    try:
+        result = db.users.insert_one({
+            "firebase_uid": uid,
+            "name": name,
+            "email": email,
+            "role": "user",
+            "created_at": now,
+            "updated_at": now,
+        })
+        return result.inserted_id
+    except DuplicateKeyError:
+        # Two first requests arrived at once; the other one created it.
+        user = db.users.find_one({"firebase_uid": uid}, {"_id": 1})
+        return user["_id"] if user else None
 
 
-def token_required(f):
-    """Require a valid, unexpired Bearer JWT and expose its user id as g.user_id."""
-    @wraps(f)
+def token_required(fn):
+    """Requires a valid Firebase ID token. Sets g.user_id (MongoDB _id as text)."""
+    @wraps(fn)
     def wrapper(*args, **kwargs):
-        header = request.headers.get("Authorization", "")
-        scheme, _, token = header.partition(" ")
-        if scheme.lower() != "bearer" or not token.strip():
-            return jsonify({"error": "Authentication required. Please log in."}), 401
+        claims = claims_from_request()
+        if not claims:
+            return jsonify({"error": "Your session has expired. Please log in again."}), 401
 
-        try:
-            data = jwt.decode(
-                token.strip(),
-                _secret_key(),
-                algorithms=["HS256"],
-                options={"require": ["sub", "iat", "exp"]},
-            )
-            g.user_id = data["sub"]
-        except jwt.ExpiredSignatureError:
-            return jsonify({"error": "Session expired. Please log in again."}), 401
-        except (jwt.InvalidTokenError, RuntimeError, KeyError, TypeError, ValueError):
-            return jsonify({"error": "Invalid authentication token."}), 401
+        user_id = _get_or_create_user(claims)
+        if user_id is None:
+            return jsonify({"error": "Could not load your account."}), 401
 
-        return f(*args, **kwargs)
+        g.user_id = str(user_id)
+        g.firebase_uid = claims["uid"]
+        return fn(*args, **kwargs)
     return wrapper

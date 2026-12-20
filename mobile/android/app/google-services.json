@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1092952070003",
+    "project_id": "travelmate-c0ddf",
+    "storage_bucket": "travelmate-c0ddf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1092952070003:android:a32d815a2f40f536ccd706",
+        "android_client_info": {
+          "package_name": "com.example.travelmate_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1092952070003-q2cbl95u5iimhbnubbn03nd1cob9m3o9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.travelmate_app",
+            "certificate_hash": "6409fbedfd315b4bee8bee6d6f141317988b6e14"
+          }
+        },
+        {
+          "client_id": "1092952070003-seolspp0nnbbqloki3hreu5dr23clmum.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAteroiEoUHrEFLqIr7pTGi4rQlkWRBj8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1092952070003-seolspp0nnbbqloki3hreu5dr23clmum.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1092952070003-u4g43rspk3jbig7ig0c6sv7hur6r8qi1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.travelmateApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
