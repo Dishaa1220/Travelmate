@@ -10,3 +10,4 @@ mobile/.dart_tool/
 city_geo_cache.backup.json
 *.lnk
 data/
+backend/firebase-service-account.json
