@@ -6,6 +6,7 @@ import '../services/trip_tools_service.dart';
 import 'trip_tools_screen.dart';
 import 'smart_replan_screen.dart';
 import 'stay_food_screen.dart';
+import 'reviews_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -103,6 +104,19 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => StayFoodScreen(city: city)),
+    );
+  }
+
+  // Opens reviews and ratings for one place.
+  void _openReviews(Map<String, dynamic> place) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReviewsScreen(
+          placeId: place['place_id'].toString(),
+          placeName: place['name']?.toString() ?? 'Place',
+        ),
+      ),
     );
   }
 
@@ -300,6 +314,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 key: ValueKey(tripPlaceId),
                 color: Colors.transparent,
                 child: ListTile(
+                  onTap: () => _openReviews(place),
                   title: Text(
                     place['name']?.toString() ?? 'Unknown place',
                   ),
@@ -312,6 +327,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      IconButton(
+                        tooltip: 'Reviews and ratings',
+                        icon: const Icon(Icons.rate_review_outlined),
+                        onPressed: () => _openReviews(place),
+                      ),
                       IconButton(
                         tooltip: 'Remove destination',
                         icon: const Icon(Icons.close),

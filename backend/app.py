@@ -12,8 +12,9 @@ from extensions import (
 )
 
 from google_places import ensure_cache_index
+from routes.reviews import ensure_review_indexes
 
-from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google
+from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google, reviews
 
 
 app = Flask(__name__)
@@ -25,6 +26,7 @@ app.register_blueprint(itinerary.bp)
 app.register_blueprint(trip_tools.bp)
 app.register_blueprint(dynamic_itinerary.bp)
 app.register_blueprint(places_google.bp)
+app.register_blueprint(reviews.bp)
 
 
 @app.get("/api/health")
@@ -63,6 +65,7 @@ def initialize_database():
     check_database_connection()
     create_database_indexes()
     ensure_cache_index()
+    ensure_review_indexes()
 
 
 if __name__ == "__main__":
