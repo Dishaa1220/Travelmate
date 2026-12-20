@@ -11,7 +11,9 @@ from extensions import (
     get_recommender,
 )
 
-from routes import auth, recommend, trips, itinerary, trip_tools
+from google_places import ensure_cache_index
+
+from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google
 
 
 app = Flask(__name__)
@@ -21,6 +23,8 @@ app.register_blueprint(recommend.bp)
 app.register_blueprint(trips.bp)
 app.register_blueprint(itinerary.bp)
 app.register_blueprint(trip_tools.bp)
+app.register_blueprint(dynamic_itinerary.bp)
+app.register_blueprint(places_google.bp)
 
 
 @app.get("/api/health")
@@ -58,6 +62,7 @@ def initialize_database():
     """Verify MongoDB and ensure indexes exist."""
     check_database_connection()
     create_database_indexes()
+    ensure_cache_index()
 
 
 if __name__ == "__main__":

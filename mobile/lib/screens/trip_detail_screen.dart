@@ -4,6 +4,8 @@ import '../services/api_service.dart';
 import '../utils.dart';
 import '../services/trip_tools_service.dart';
 import 'trip_tools_screen.dart';
+import 'smart_replan_screen.dart';
+import 'stay_food_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -63,25 +65,50 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     }
   }
 
-  // Opens the Weather / Packing / Budget screen for this trip.
-  void _openTripTools(List<dynamic> days) {
-    // Try to find coordinates from the trip's places (if the API returns them).
-    double? lat;
-    double? lon;
+  // First place in the trip that has coordinates (city-level is fine).
+  (double?, double?) _tripCoords(List<dynamic> days) {
     for (final day in days) {
       final dayPlaces = day['places'] as List<dynamic>? ?? [];
       for (final p in dayPlaces) {
         final la = double.tryParse('${p['latitude'] ?? p['lat'] ?? ''}');
         final lo =
             double.tryParse('${p['longitude'] ?? p['lon'] ?? p['lng'] ?? ''}');
-        if (la != null && lo != null) {
-          lat = la;
-          lon = lo;
-          break;
-        }
+        if (la != null && lo != null) return (la, lo);
       }
-      if (lat != null) break;
     }
+    return (null, null);
+  }
+
+  // City of the first place in the trip (used to search hotels and restaurants).
+  String? _tripCity(List<dynamic> days) {
+    for (final day in days) {
+      final dayPlaces = day['places'] as List<dynamic>? ?? [];
+      for (final p in dayPlaces) {
+        final city = '${p['city'] ?? ''}'.trim();
+        if (city.isNotEmpty) return city;
+      }
+    }
+    return null;
+  }
+
+  // Opens hotels and restaurants in the trip's city.
+  void _openStayFood(List<dynamic> days) {
+    final city = _tripCity(days);
+    if (city == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('These places have no city yet.')),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => StayFoodScreen(city: city)),
+    );
+  }
+
+  // Opens the Weather / Packing / Budget screen for this trip.
+  void _openTripTools(List<dynamic> days) {
+    final (lat, lon) = _tripCoords(days);
 
     // Number of trip days: from the dates if possible, else from the day list.
     int tripDays = days.length;
@@ -104,6 +131,19 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         ),
       ),
     );
+  }
+
+  // Opens the smart re-plan screen; reloads the trip if changes were applied.
+  Future<void> _openReplan() async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SmartReplanScreen(tripId: widget.tripId),
+      ),
+    );
+    if (changed == true) {
+      await _load();
+    }
   }
 
   Future<void> _remove(String tripPlaceId) async {
@@ -365,6 +405,22 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 icon: const Icon(Icons.build),
                 label: const Text('Trip tools: weather, packing, budget'),
                 onPressed: () => _openTripTools(days),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.auto_fix_high),
+                label: const Text('Smart re-plan: weather, time, distance'),
+                onPressed: count == 0 ? null : _openReplan,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.hotel),
+                label: const Text('Hotels & restaurants nearby'),
+                onPressed: count == 0 ? null : () => _openStayFood(days),
               ),
             ),
             if (days.isEmpty)

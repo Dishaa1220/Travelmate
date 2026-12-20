@@ -6,6 +6,7 @@ from pymongo.errors import DuplicateKeyError
 
 from auth_utils import token_required
 from extensions import db
+from geo_utils import city_coords
 
 bp = Blueprint("trips", __name__, url_prefix="/api/trips")
 
@@ -61,19 +62,20 @@ def json_error(message, status=400):
 
 
 def place_coords(place):
-    """Return (lat, lon) from a place document, or (None, None)."""
+    """Return (lat, lon): the place's own coordinates if it has them,
+    otherwise the coordinates of its city. (None, None) if neither is known."""
     lat = place.get("latitude", place.get("lat"))
     lon = place.get("longitude", place.get("lon", place.get("lng")))
 
     try:
         lat, lon = float(lat), float(lon)
+        if -90 <= lat <= 90 and -180 <= lon <= 180:
+            return lat, lon
     except (TypeError, ValueError):
-        return None, None
+        pass
 
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        return None, None
-
-    return lat, lon
+    found = city_coords(place.get("city"))
+    return found if found else (None, None)
 
 
 def rewrite_day_order(trip_id, day_number, ordered_ids):

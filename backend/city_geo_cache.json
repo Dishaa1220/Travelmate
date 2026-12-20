@@ -6001,5 +6001,1075 @@
   "lat": 27.538668,
   "lon": 93.815355
  },
- "Zuluk": {}
+ "Zuluk": {},
+ "Bangalore": {
+  "state": "Karnataka",
+  "lat": 12.9767936,
+  "lon": 77.590082
+ },
+ "Delhi": {
+  "state": "Delhi",
+  "lat": 28.6664535,
+  "lon": 77.2169781
+ },
+ "Hyderabad": {
+  "state": "Telangana",
+  "lat": 17.385,
+  "lon": 78.4867
+ },
+ "Lonavala": {
+  "state": "Maharastra",
+  "lat": 18.7503694,
+  "lon": 73.4069436
+ },
+ "Mumbai": {
+  "state": "Maharashtra",
+  "lat": 19.076,
+  "lon": 72.8777
+ },
+ "Ahmedabad": {
+  "state": "Gujarat",
+  "lat": 23.0225,
+  "lon": 72.5714
+ },
+ "Dwarka": {
+  "state": "Gujarat",
+  "lat": 22.2424747,
+  "lon": 68.9671448
+ },
+ "Goa": {
+  "state": "Goa",
+  "lat": 15.4989946,
+  "lon": 73.8282141
+ },
+ "Junagadh": {
+  "state": "Gujarat",
+  "lat": 21.5220416,
+  "lon": 70.4582458
+ },
+ "Kolkata": {
+  "state": "West Bengal",
+  "lat": 22.5726,
+  "lon": 88.3639
+ },
+ "Agartala": {
+  "state": "Tripura",
+  "lat": 23.8312377,
+  "lon": 91.2823821
+ },
+ "Agra": {
+  "state": "Uttar Pradesh",
+  "lat": 27.1752554,
+  "lon": 78.0098161
+ },
+ "Ajanta": {
+  "state": "Maharashtra",
+  "lat": 20.532524,
+  "lon": 75.7513692
+ },
+ "Ajmer": {
+  "state": "Rajasthan",
+  "lat": 26.4691,
+  "lon": 74.639
+ },
+ "Alappuzha": {
+  "state": "Kerala",
+  "lat": 9.500334,
+  "lon": 76.4121906
+ },
+ "Alibaug": {
+  "state": "Maharastra",
+  "lat": 18.6498427,
+  "lon": 72.8765469
+ },
+ "Aligarh": {
+  "state": "Uttar Pradesh",
+  "lat": 27.8761073,
+  "lon": 78.1358153
+ },
+ "Allahabad": {
+  "state": "Uttar Pradesh",
+  "lat": 25.4381302,
+  "lon": 81.8338005
+ },
+ "Almora": {
+  "state": "Uttarakhand",
+  "lat": 29.702651,
+  "lon": 79.4326318
+ },
+ "Amarkantak": {
+  "state": "Madhya Pradesh",
+  "lat": 22.670465,
+  "lon": 81.7588417
+ },
+ "Amravati": {
+  "state": "Andhra Pradesh",
+  "lat": 16.5299984,
+  "lon": 80.5270337
+ },
+ "Amritsar": {
+  "state": "Punjab",
+  "lat": 31.6356659,
+  "lon": 74.8787496
+ },
+ "Anantapur": {
+  "state": "Andhra Pradesh",
+  "lat": 14.6783221,
+  "lon": 77.6065039
+ },
+ "Anantnag": {
+  "state": "Jammu and Kashmir",
+  "lat": 33.74611,
+  "lon": 75.1854475
+ },
+ "Auli": {
+  "state": "Uttarakhand",
+  "lat": 30.5377872,
+  "lon": 79.5657242
+ },
+ "Aurangabad": {
+  "state": "Maharastra",
+  "lat": 19.877263,
+  "lon": 75.3390241
+ },
+ "Auroville": {
+  "state": "Puducherry",
+  "lat": 11.9340377,
+  "lon": 79.8337751
+ },
+ "Ayodhya": {
+  "state": "Uttar Pradesh",
+  "lat": 26.7990707,
+  "lon": 82.2052321
+ },
+ "Badami": {
+  "state": "Karnataka",
+  "lat": 15.9203874,
+  "lon": 75.6807865
+ },
+ "Badrinath": {
+  "state": "Uttarakhand",
+  "lat": 30.7423302,
+  "lon": 79.4930256
+ },
+ "Balasore": {
+  "state": "Odisha",
+  "lat": 21.5006421,
+  "lon": 86.919884
+ },
+ "Bandhavgarh": {
+  "state": "Madhya Pradesh",
+  "lat": 23.6444125,
+  "lon": 81.0245023
+ },
+ "Bandipur": {
+  "state": "Karnataka",
+  "lat": 11.7866822,
+  "lon": 76.4206959
+ },
+ "Baratang Island": {
+  "state": "Andaman and Nicobar Islands",
+  "lat": 12.1883182,
+  "lon": 92.8110351
+ },
+ "Barot": {
+  "state": "Himachal Pradesh",
+  "lat": 32.0377277,
+  "lon": 76.8452055
+ },
+ "Bastar": {
+  "state": "Chhattisgarh",
+  "lat": 19.1191283,
+  "lon": 81.8291865
+ },
+ "Bekal": {
+  "state": "Kerala",
+  "lat": 12.395725,
+  "lon": 75.0371916
+ },
+ "Bengaluru": {
+  "state": "Karnataka",
+  "lat": 12.9716,
+  "lon": 77.5946
+ },
+ "Berhampur": {
+  "state": "Odisha",
+  "lat": 21.4930852,
+  "lon": 86.6327298
+ },
+ "Bhimbetka": {
+  "state": "Madhya Pradesh",
+  "lat": 22.9384007,
+  "lon": 77.6133286
+ },
+ "Bhopal": {
+  "state": "Madhya Pradesh",
+  "lat": 23.2599,
+  "lon": 77.4126
+ },
+ "Bhubaneswar": {
+  "state": "Odisha",
+  "lat": 20.2961,
+  "lon": 85.8245
+ },
+ "Bhuj": {
+  "state": "Gujarat",
+  "lat": 23.2472446,
+  "lon": 69.668339
+ },
+ "Bijapur": {
+  "state": "Karnataka",
+  "lat": 16.8269911,
+  "lon": 75.7175387
+ },
+ "Bikaner": {
+  "state": "Rajasthan",
+  "lat": 28.0159286,
+  "lon": 73.3171367
+ },
+ "Bir Billing": {
+  "state": "Himachal Pradesh",
+  "lat": 32.0472187,
+  "lon": 76.7406502
+ },
+ "Bodh Gaya": {
+  "state": "Bihar",
+  "lat": 24.6817365,
+  "lon": 84.968231
+ },
+ "Bolpur": {
+  "state": "West Bengal",
+  "lat": 23.661154,
+  "lon": 87.6962424
+ },
+ "Chamba": {
+  "state": "Himachal Pradesh",
+  "lat": 32.6923316,
+  "lon": 76.1631552
+ },
+ "Chandigarh": {
+  "state": "Punjab",
+  "lat": 30.7687236,
+  "lon": 76.5765186
+ },
+ "Chennai": {
+  "state": "Tamil Nadu",
+  "lat": 13.0827,
+  "lon": 80.2707
+ },
+ "Cherrapunji": {
+  "state": "Meghalaya",
+  "lat": 25.2777336,
+  "lon": 91.7292416
+ },
+ "Chidambaram": {
+  "state": "Tamil Nadu",
+  "lat": 11.3920706,
+  "lon": 79.703025
+ },
+ "Chikmagalur": {
+  "state": "Karnataka",
+  "lat": 13.318014,
+  "lon": 75.7738743
+ },
+ "Chilika": {
+  "state": "Odisha",
+  "lat": 19.6853195,
+  "lon": 85.2503699
+ },
+ "Chitrakoot": {
+  "state": "Madhya Pradesh",
+  "lat": 25.1743883,
+  "lon": 80.8691307
+ },
+ "Chittorgarh": {
+  "state": "Rajasthan",
+  "lat": 24.7171578,
+  "lon": 74.4718129
+ },
+ "Chopta": {
+  "state": "Uttarakhand",
+  "lat": 30.1801851,
+  "lon": 79.367685
+ },
+ "Coimbatore": {
+  "state": "Tamil Nadu",
+  "lat": 11.0168,
+  "lon": 76.9558
+ },
+ "Cooch Behar": {
+  "state": "West Bengal",
+  "lat": 26.2559197,
+  "lon": 89.4201143
+ },
+ "Coorg": {
+  "state": "Karnataka",
+  "lat": 12.3827332,
+  "lon": 75.6640715
+ },
+ "Cuttack": {
+  "state": "Odisha",
+  "lat": 20.4686,
+  "lon": 85.8792
+ },
+ "Dalhousie": {
+  "state": "Himachal Pradesh",
+  "lat": 32.5435755,
+  "lon": 75.9448409
+ },
+ "Darjeeling": {
+  "state": "West Bengal",
+  "lat": 27.041,
+  "lon": 88.2663
+ },
+ "Dehradun": {
+  "state": "Uttarakhand",
+  "lat": 30.3255646,
+  "lon": 78.0436813
+ },
+ "Deoghar": {
+  "state": "Jharkhand",
+  "lat": 24.4898318,
+  "lon": 86.6990182
+ },
+ "Digha": {
+  "state": "West Bengal",
+  "lat": 21.623077,
+  "lon": 87.5082534
+ },
+ "Diskit": {
+  "state": "Ladakh",
+  "lat": 34.5512277,
+  "lon": 77.5506547
+ },
+ "Diu": {
+  "state": "Daman and Diu",
+  "lat": 20.7159534,
+  "lon": 70.9785005
+ },
+ "Dras": {
+  "state": "Ladakh",
+  "lat": 34.4292702,
+  "lon": 75.750761
+ },
+ "Dumboor": {
+  "state": "Tripura",
+  "lat": 23.4736315,
+  "lon": 91.8381882
+ },
+ "Dzükou Valley": {
+  "state": "Nagaland",
+  "lat": 25.5516751,
+  "lon": 94.1216786
+ },
+ "Fatehpur Sikri": {
+  "state": "Uttar Pradesh",
+  "lat": 27.0972404,
+  "lon": 77.665233
+ },
+ "Gandhinagar": {
+  "state": "Gujarat",
+  "lat": 23.2232877,
+  "lon": 72.6492267
+ },
+ "Gangtok": {
+  "state": "Sikkim",
+  "lat": 27.329046,
+  "lon": 88.6122673
+ },
+ "Gokarna": {
+  "state": "Karnataka",
+  "lat": 14.5439629,
+  "lon": 74.3184418
+ },
+ "Greater Noida": {
+  "state": "Uttar Pradesh",
+  "lat": 28.4670734,
+  "lon": 77.5137649
+ },
+ "Guntur": {
+  "state": "Andhra Pradesh",
+  "lat": 16.2915189,
+  "lon": 80.4541588
+ },
+ "Gurugram": {
+  "state": "Haryana",
+  "lat": 28.4646148,
+  "lon": 77.0299194
+ },
+ "Guwahati": {
+  "state": "Assam",
+  "lat": 26.1805978,
+  "lon": 91.753943
+ },
+ "Gwalior": {
+  "state": "Madhya Pradesh",
+  "lat": 26.2037247,
+  "lon": 78.1573628
+ },
+ "Hajo": {
+  "state": "Assam",
+  "lat": 26.2359766,
+  "lon": 91.542348
+ },
+ "Halebidu": {
+  "state": "Karnataka",
+  "lat": 13.2167959,
+  "lon": 75.9918793
+ },
+ "Hampi": {
+  "state": "Karnataka",
+  "lat": 15.3358,
+  "lon": 76.4610201
+ },
+ "Haridwar": {
+  "state": "Uttarakhand",
+  "lat": 29.9384473,
+  "lon": 78.1452985
+ },
+ "Havelock Island": {
+  "state": "Andaman and Nicobar Islands",
+  "lat": 11.9651954,
+  "lon": 92.9956211
+ },
+ "Hemis": {
+  "state": "Ladakh",
+  "lat": 33.9083119,
+  "lon": 77.6341507
+ },
+ "Hooghly": {
+  "state": "West Bengal",
+  "lat": 22.9099402,
+  "lon": 88.0120825
+ },
+ "Indore": {
+  "state": "Madhya Pradesh",
+  "lat": 22.7203616,
+  "lon": 75.8681996
+ },
+ "Jabalpur": {
+  "state": "Madhya Pradesh",
+  "lat": 23.1701522,
+  "lon": 79.9324505
+ },
+ "Jaipur": {
+  "state": "Rajasthan",
+  "lat": 26.9124,
+  "lon": 75.7873
+ },
+ "Jaisalmer": {
+  "state": "Rajasthan",
+  "lat": 27.0264162,
+  "lon": 70.777512
+ },
+ "Jalpaiguri": {
+  "state": "West Bengal",
+  "lat": 26.6262805,
+  "lon": 88.7334485
+ },
+ "Jammu": {
+  "state": "Jammu and Kashmir",
+  "lat": 32.7185614,
+  "lon": 74.8580917
+ },
+ "Jhansi": {
+  "state": "Uttar Pradesh",
+  "lat": 25.529855,
+  "lon": 78.6527802
+ },
+ "Jim Corbett": {
+  "state": "Uttarakhand",
+  "lat": 29.5574752,
+  "lon": 78.842495
+ },
+ "Jodhpur": {
+  "state": "Rajasthan",
+  "lat": 26.2967719,
+  "lon": 73.0351433
+ },
+ "Joshimath": {
+  "state": "Uttarakhand",
+  "lat": 30.5555752,
+  "lon": 79.5612607
+ },
+ "Kadapa": {
+  "state": "Andhra Pradesh",
+  "lat": 14.4752936,
+  "lon": 78.8216861
+ },
+ "Kangra": {
+  "state": "Himachal Pradesh",
+  "lat": 32.0768665,
+  "lon": 76.2985872
+ },
+ "Kanha": {
+  "state": "Madhya Pradesh",
+  "lat": 22.2769842,
+  "lon": 80.6278653
+ },
+ "Kannur": {
+  "state": "Kerala",
+  "lat": 11.8763836,
+  "lon": 75.3737973
+ },
+ "Kanpur": {
+  "state": "Uttar Pradesh",
+  "lat": 26.4609135,
+  "lon": 80.3217588
+ },
+ "Kanyakumari": {
+  "state": "Tamil Nadu",
+  "lat": 8.079252,
+  "lon": 77.5499338
+ },
+ "Kargil": {
+  "state": "Ladakh",
+  "lat": 33.8032931,
+  "lon": 76.4702107
+ },
+ "Kaziranga": {
+  "state": "Assam",
+  "lat": 26.5892533,
+  "lon": 93.4084741
+ },
+ "Kedarnath": {
+  "state": "Uttarakhand",
+  "lat": 30.7338877,
+  "lon": 79.0669073
+ },
+ "Kendujhar": {
+  "state": "Odisha",
+  "lat": 21.5892323,
+  "lon": 85.6687841
+ },
+ "Keonjhar": {
+  "state": "Odisha",
+  "lat": 21.5,
+  "lon": 85.5
+ },
+ "Kevadia": {
+  "state": "Gujarat",
+  "lat": 21.2947722,
+  "lon": 73.1472445
+ },
+ "Khajuraho": {
+  "state": "Madhya Pradesh",
+  "lat": 24.8515132,
+  "lon": 79.9259786
+ },
+ "Khordha": {
+  "state": "",
+  "lat": 20.0538149,
+  "lon": 85.5023308
+ },
+ "Kinnaur": {
+  "state": "Himachal Pradesh",
+  "lat": 31.593013,
+  "lon": 78.3281417
+ },
+ "Kishtwar": {
+  "state": "Jammu and Kashmir",
+  "lat": 33.61562,
+  "lon": 75.8793972
+ },
+ "Kochi": {
+  "state": "Kerala",
+  "lat": 9.9679032,
+  "lon": 76.2444378
+ },
+ "Kodaikanal": {
+  "state": "Tamil Nadu",
+  "lat": 10.233712,
+  "lon": 77.4919719
+ },
+ "Kolhapur": {
+  "state": "Maharastra",
+  "lat": 16.7028412,
+  "lon": 74.2405329
+ },
+ "Konark": {
+  "state": "Odisha",
+  "lat": 19.9074292,
+  "lon": 86.1420195
+ },
+ "Kovalam": {
+  "state": "Kerala",
+  "lat": 8.3902593,
+  "lon": 76.9785152
+ },
+ "Kozhikode": {
+  "state": "Kerala",
+  "lat": 11.2450558,
+  "lon": 75.7754716
+ },
+ "Kufri": {
+  "state": "Himachal Pradesh",
+  "lat": 31.1006627,
+  "lon": 77.2633837
+ },
+ "Kullu": {
+  "state": "Himachal Pradesh",
+  "lat": 31.9578974,
+  "lon": 77.1089232
+ },
+ "Kumarakom": {
+  "state": "Kerala",
+  "lat": 9.5960545,
+  "lon": 76.4305378
+ },
+ "Kurnool": {
+  "state": "Andhra Pradesh",
+  "lat": 15.8309251,
+  "lon": 78.0425373
+ },
+ "Leh": {
+  "state": "Ladakh",
+  "lat": 34.1526,
+  "lon": 77.5771
+ },
+ "Lucknow": {
+  "state": "Uttar Pradesh",
+  "lat": 26.8467,
+  "lon": 80.9462
+ },
+ "Madurai": {
+  "state": "Tamil Nadu",
+  "lat": 9.9261153,
+  "lon": 78.1140983
+ },
+ "Mahabalipuram": {
+  "state": "Tamil Nadu",
+  "lat": 12.6195981,
+  "lon": 80.1936497
+ },
+ "Majuli": {
+  "state": "Assam",
+  "lat": 27.0219529,
+  "lon": 94.327423
+ },
+ "Manali": {
+  "state": "Himachal Pradesh",
+  "lat": 32.2454608,
+  "lon": 77.1872926
+ },
+ "Manas": {
+  "state": "Assam",
+  "lat": 26.4842089,
+  "lon": 90.7914608
+ },
+ "Mandi": {
+  "state": "Himachal Pradesh",
+  "lat": 31.6516617,
+  "lon": 77.0092542
+ },
+ "Mandu": {
+  "state": "Madhya Pradesh",
+  "lat": 22.3397517,
+  "lon": 75.4054509
+ },
+ "Mangalore": {
+  "state": "Karnataka",
+  "lat": 12.8698247,
+  "lon": 74.8430125
+ },
+ "Manikaran": {
+  "state": "Himachal Pradesh",
+  "lat": 32.0273214,
+  "lon": 77.3464072
+ },
+ "Matheran": {
+  "state": "Maharashtra",
+  "lat": 18.9901544,
+  "lon": 73.2700191
+ },
+ "Mathura": {
+  "state": "Uttar Pradesh",
+  "lat": 27.4955539,
+  "lon": 77.6855554
+ },
+ "McLeod Ganj": {
+  "state": "Himachal Pradesh",
+  "lat": 32.2352666,
+  "lon": 76.326238
+ },
+ "Meerut": {
+  "state": "Uttar Pradesh",
+  "lat": 29.0018557,
+  "lon": 77.7679671
+ },
+ "Mount Abu": {
+  "state": "Rajasthan",
+  "lat": 24.592433,
+  "lon": 72.7081876
+ },
+ "Munnar": {
+  "state": "Kerala",
+  "lat": 10.0869959,
+  "lon": 77.0600915
+ },
+ "Murshidabad": {
+  "state": "West Bengal",
+  "lat": 24.1745993,
+  "lon": 88.2721335
+ },
+ "Murudeshwar": {
+  "state": "Karnataka",
+  "lat": 15.3410864,
+  "lon": 75.1197114
+ },
+ "Mussoorie": {
+  "state": "Uttarakhand",
+  "lat": 30.4569012,
+  "lon": 78.0782906
+ },
+ "Mysore": {
+  "state": "Karnataka",
+  "lat": 12.3051828,
+  "lon": 76.6553609
+ },
+ "Nagpur": {
+  "state": "Maharashtra",
+  "lat": 21.1458,
+  "lon": 79.0882
+ },
+ "Nainital": {
+  "state": "Uttarakhand",
+  "lat": 29.294995,
+  "lon": 79.4162511
+ },
+ "Namchi": {
+  "state": "Sikkim",
+  "lat": 27.3031019,
+  "lon": 88.3785961
+ },
+ "Narkanda": {
+  "state": "Himachal Pradesh",
+  "lat": 31.2547508,
+  "lon": 77.4612694
+ },
+ "Nashik": {
+  "state": "Maharashtra",
+  "lat": 19.9975,
+  "lon": 73.7898
+ },
+ "Neil Island": {
+  "state": "Andaman and Nicobar Islands",
+  "lat": 11.831374,
+  "lon": 93.0419302
+ },
+ "Nelliyampathy": {
+  "state": "Kerala",
+  "lat": 10.534929,
+  "lon": 76.6932696
+ },
+ "New Delhi": {
+  "state": "Delhi",
+  "lat": 28.6139,
+  "lon": 77.209
+ },
+ "Noida": {
+  "state": "Uttar Pradesh",
+  "lat": 28.5706333,
+  "lon": 77.3272147
+ },
+ "Nubra Valley": {
+  "state": "Ladakh",
+  "lat": 34.8715328,
+  "lon": 77.4913854
+ },
+ "Ooty": {
+  "state": "Tamil Nadu",
+  "lat": 11.4126769,
+  "lon": 76.7030504
+ },
+ "Orchha": {
+  "state": "Madhya Pradesh",
+  "lat": 25.3528706,
+  "lon": 78.6402465
+ },
+ "Pachmarhi": {
+  "state": "Madhya Pradesh",
+  "lat": 22.4736824,
+  "lon": 78.4360537
+ },
+ "Pahalgam": {
+  "state": "Jammu and Kashmir",
+  "lat": 34.0322048,
+  "lon": 75.3226479
+ },
+ "Palampur": {
+  "state": "Himachal Pradesh",
+  "lat": 32.1095492,
+  "lon": 76.5359534
+ },
+ "Patna": {
+  "state": "Bihar",
+  "lat": 25.6093239,
+  "lon": 85.1235252
+ },
+ "Pelling": {
+  "state": "Sikkim",
+  "lat": 27.3003722,
+  "lon": 88.2356503
+ },
+ "Porbandar": {
+  "state": "Uttar Pradesh",
+  "lat": 21.6505229,
+  "lon": 69.6565371
+ },
+ "Port Blair": {
+  "state": "Andaman and Nicobar Islands",
+  "lat": 11.6645348,
+  "lon": 92.7390448
+ },
+ "Puducherry": {
+  "state": "Puducherry",
+  "lat": 11.9340568,
+  "lon": 79.8306447
+ },
+ "Pune": {
+  "state": "Maharashtra",
+  "lat": 18.5204,
+  "lon": 73.8567
+ },
+ "Puri": {
+  "state": "Odisha",
+  "lat": 19.8076083,
+  "lon": 85.8252538
+ },
+ "Purulia": {
+  "state": "West Bengal",
+  "lat": 23.2020967,
+  "lon": 86.3228988
+ },
+ "Pushkar": {
+  "state": "Rajasthan",
+  "lat": 26.4876472,
+  "lon": 74.5578484
+ },
+ "Puttaparthi": {
+  "state": "Andhra Pradesh",
+  "lat": 14.1636778,
+  "lon": 77.8124982
+ },
+ "Rajahmundry": {
+  "state": "Andhra Pradesh",
+  "lat": 17.0050454,
+  "lon": 81.7804732
+ },
+ "Rameswaram": {
+  "state": "Tamil Nadu",
+  "lat": 9.2844657,
+  "lon": 79.3125553
+ },
+ "Ranchi": {
+  "state": "Jharkhand",
+  "lat": 23.3700501,
+  "lon": 85.3250387
+ },
+ "Ranikhet": {
+  "state": "Uttarakhand",
+  "lat": 29.6323007,
+  "lon": 79.4154142
+ },
+ "Rann of Kutch": {
+  "state": "Gujarat",
+  "lat": 23.7905519,
+  "lon": 70.4966137
+ },
+ "Ratnagiri": {
+  "state": "Maharastra",
+  "lat": 17.2826079,
+  "lon": 73.4569787
+ },
+ "Ravangla": {
+  "state": "Sikkim",
+  "lat": 27.3051271,
+  "lon": 88.3644723
+ },
+ "Rishikesh": {
+  "state": "Uttarakhand",
+  "lat": 30.1086537,
+  "lon": 78.2916193
+ },
+ "Rourkela": {
+  "state": "Odisha",
+  "lat": 22.2309255,
+  "lon": 84.8678705
+ },
+ "Sambalpur": {
+  "state": "Odisha",
+  "lat": 21.5570606,
+  "lon": 84.1528515
+ },
+ "Sarnath": {
+  "state": "Uttar Pradesh",
+  "lat": 25.3729485,
+  "lon": 83.0255309
+ },
+ "Satara": {
+  "state": "Maharashtra",
+  "lat": 17.6361289,
+  "lon": 74.2982781
+ },
+ "Sawai Madhopur": {
+  "state": "Rajasthan",
+  "lat": 26.2290186,
+  "lon": 76.3043561
+ },
+ "Shimla": {
+  "state": "Himachal Pradesh",
+  "lat": 31.1040393,
+  "lon": 77.1707923
+ },
+ "Shirdi": {
+  "state": "Maharastra",
+  "lat": 19.7668121,
+  "lon": 74.4754386
+ },
+ "Shivamogga": {
+  "state": "Karnataka",
+  "lat": 13.9326093,
+  "lon": 75.574978
+ },
+ "Shoja": {
+  "state": "Himachal Pradesh",
+  "lat": 31.5644846,
+  "lon": 77.3712415
+ },
+ "Siliguri": {
+  "state": "West Bengal",
+  "lat": 26.7164127,
+  "lon": 88.4309916
+ },
+ "Sivasagar": {
+  "state": "Assam",
+  "lat": 26.9834936,
+  "lon": 94.6394226
+ },
+ "Somnath": {
+  "state": "Gujarat",
+  "lat": 20.8957174,
+  "lon": 70.4080467
+ },
+ "Srinagar": {
+  "state": "Jammu and Kashmir",
+  "lat": 34.0747444,
+  "lon": 74.8204443
+ },
+ "Srisailam": {
+  "state": "Andhra Pradesh",
+  "lat": 16.0750457,
+  "lon": 78.8725703
+ },
+ "Sundarbans": {
+  "state": "West Bengal",
+  "lat": 22.0315881,
+  "lon": 88.6873161
+ },
+ "Tarkarli": {
+  "state": "Maharashtra",
+  "lat": 16.006814,
+  "lon": 73.4918404
+ },
+ "Tawang": {
+  "state": "Arunachal Pradesh",
+  "lat": 27.594917,
+  "lon": 91.8717153
+ },
+ "Thanjavur": {
+  "state": "Tamil Nadu",
+  "lat": 10.659037,
+  "lon": 79.2014278
+ },
+ "Thekkady": {
+  "state": "Kerala",
+  "lat": 9.5804995,
+  "lon": 77.181142
+ },
+ "Thiruvananthapuram": {
+  "state": "Kerala",
+  "lat": 8.4882267,
+  "lon": 76.947551
+ },
+ "Tirunelveli": {
+  "state": "Tamil Nadu",
+  "lat": 8.5495014,
+  "lon": 77.5805178
+ },
+ "Udaipur": {
+  "state": "Rajasthan",
+  "lat": 24.5854,
+  "lon": 73.7125
+ },
+ "Udhampur": {
+  "state": "Jammu and Kashmir",
+  "lat": 32.9219726,
+  "lon": 75.1331482
+ },
+ "Ujjain": {
+  "state": "Madhya Pradesh",
+  "lat": 23.1885131,
+  "lon": 75.7716562
+ },
+ "Unakoti": {
+  "state": "Tripura",
+  "lat": 24.1909849,
+  "lon": 92.0460483
+ },
+ "Uttarkashi": {
+  "state": "Uttarakhand",
+  "lat": 30.9635733,
+  "lon": 78.6362521
+ },
+ "Vadodara": {
+  "state": "Gujarat",
+  "lat": 22.3072,
+  "lon": 73.1812
+ },
+ "Varanasi": {
+  "state": "Uttar Pradesh",
+  "lat": 25.3176,
+  "lon": 82.9739
+ },
+ "Varkala": {
+  "state": "Kerala",
+  "lat": 8.7340434,
+  "lon": 76.7252855
+ },
+ "Vijayawada": {
+  "state": "Andhra Pradesh",
+  "lat": 16.5191525,
+  "lon": 80.6238204
+ },
+ "Visakhapatnam": {
+  "state": "Andhra Pradesh",
+  "lat": 17.6935526,
+  "lon": 83.2921297
+ },
+ "Vizianagaram": {
+  "state": "Andhra Pradesh",
+  "lat": 18.1141255,
+  "lon": 83.4114389
+ },
+ "Vrindavan": {
+  "state": "Uttar Pradesh",
+  "lat": 27.5753726,
+  "lon": 77.6938045
+ },
+ "Wayanad": {
+  "state": "Kerala",
+  "lat": 11.7151291,
+  "lon": 76.1271185
+ },
+ "Yercaud": {
+  "state": "Tamil Nadu",
+  "lat": 11.7852074,
+  "lon": 78.2075392
+ },
+ "dalhousie": {
+  "state": "Himachal Pradesh",
+  "lat": 32.5435755,
+  "lon": 75.9448409
+ }
 }
