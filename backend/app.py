@@ -15,10 +15,13 @@ from google_places import ensure_cache_index
 from routes.reviews import ensure_review_indexes
 
 from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google, reviews
+from companions import companions_bp
+
 
 
 app = Flask(__name__)
 
+app.register_blueprint(companions_bp)
 app.register_blueprint(auth.bp)
 app.register_blueprint(recommend.bp)
 app.register_blueprint(trips.bp)
