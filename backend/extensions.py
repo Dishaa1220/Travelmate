@@ -13,8 +13,8 @@ if not MONGO_URI:
 
 client = MongoClient(
     MONGO_URI,
-    serverSelectionTimeoutMS=5000,
-    connectTimeoutMS=10000,
+    serverSelectionTimeoutMS=30000,   # was 5000, wait up to 30 seconds
+    connectTimeoutMS=20000,
     socketTimeoutMS=20000,
 )
 

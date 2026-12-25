@@ -10,8 +10,10 @@ companions_bp = Blueprint("companions", __name__, url_prefix="/api/companions")
 
 profiles = db["companion_profiles"]
 requests_col = db["companion_requests"]
-profiles.create_index("user_id", unique=True)
-
+try:
+    profiles.create_index("user_id", unique=True)
+except Exception as e:
+    print("Warning: could not create the companion profiles index:", e)
 
 def parse_date(s):
     try:

@@ -120,7 +120,8 @@ class _CompanionProfileScreenState extends State<CompanionProfileScreen> {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: _style,
+          key: ValueKey(_style),
+          initialValue: _style,
           decoration: const InputDecoration(labelText: 'Travel style'),
           items: const ['relaxed', 'balanced', 'adventurous']
               .map((s) => DropdownMenuItem(value: s, child: Text(s)))

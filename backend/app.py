@@ -13,8 +13,9 @@ from extensions import (
 
 from google_places import ensure_cache_index
 from routes.reviews import ensure_review_indexes
+from routes.group_expenses import ensure_group_indexes
 
-from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google, reviews
+from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google, reviews, group_expenses, interests
 from companions import companions_bp
 
 
@@ -30,7 +31,8 @@ app.register_blueprint(trip_tools.bp)
 app.register_blueprint(dynamic_itinerary.bp)
 app.register_blueprint(places_google.bp)
 app.register_blueprint(reviews.bp)
-
+app.register_blueprint(group_expenses.bp)
+app.register_blueprint(interests.bp)
 
 @app.get("/api/health")
 def health():

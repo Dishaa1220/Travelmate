@@ -7,6 +7,8 @@ import 'trip_tools_screen.dart';
 import 'smart_replan_screen.dart';
 import 'stay_food_screen.dart';
 import 'reviews_screen.dart';
+import 'group_expense_screen.dart';
+import 'recommendations_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -104,6 +106,38 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => StayFoodScreen(city: city)),
+    );
+  }
+
+  // True once the trip's end date has passed.
+  bool _tripFinished(Map<String, dynamic> trip) {
+    final end = DateTime.tryParse('${trip['end_date'] ?? ''}');
+    return end != null && DateTime.now().isAfter(end.add(const Duration(days: 1)));
+  }
+
+  // Opens "places you may like next" for this trip.
+  void _openRecommendations() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RecommendationsScreen(
+          tripId: widget.tripId,
+          tripName: widget.tripName,
+        ),
+      ),
+    );
+  }
+
+  // Opens the group expense split for this trip.
+  void _openGroupExpenses() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GroupExpenseScreen(
+          tripId: widget.tripId,
+          tripName: widget.tripName,
+        ),
+      ),
     );
   }
 
@@ -418,6 +452,18 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 ),
               ),
             ),
+            if (_tripFinished(trip) && count > 0)
+              Card(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: ListTile(
+                  leading: const Icon(Icons.explore),
+                  title: const Text('Trip finished: where next?'),
+                  subtitle: const Text(
+                    'See places you may like, based on this trip and your interests.',
+                  ),
+                  onTap: _openRecommendations,
+                ),
+              ),
             // NEW: opens Weather / Packing / Budget
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -441,6 +487,22 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 icon: const Icon(Icons.hotel),
                 label: const Text('Hotels & restaurants nearby'),
                 onPressed: count == 0 ? null : () => _openStayFood(days),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.groups),
+                label: const Text('Group expenses: split the bill'),
+                onPressed: _openGroupExpenses,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.explore),
+                label: const Text('Places you may like next'),
+                onPressed: _openRecommendations,
               ),
             ),
             if (days.isEmpty)
