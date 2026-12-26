@@ -5,6 +5,8 @@ import 'profile_screen.dart';
 import 'search_screen.dart';
 import 'trips_screen.dart';
 import 'companion_finder_screen.dart';
+import 'assistant_screen.dart';
+import 'map_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,6 +25,22 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(_titles[_index]),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.map_outlined),
+            tooltip: 'Maps',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MapScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.smart_toy_outlined),
+            tooltip: 'Travel Assistant',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AssistantScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.people_alt_outlined),
             tooltip: 'Find Travel Companions',

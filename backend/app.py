@@ -15,14 +15,27 @@ from google_places import ensure_cache_index
 from routes.reviews import ensure_review_indexes
 from routes.group_expenses import ensure_group_indexes
 
-from routes import auth, recommend, trips, itinerary, trip_tools, dynamic_itinerary, places_google, reviews, group_expenses, interests
+from routes import (
+    auth,
+    recommend,
+    trips,
+    itinerary,
+    trip_tools,
+    dynamic_itinerary,
+    places_google,
+    reviews,
+    group_expenses,
+    interests,
+    assistant,
+)
 from companions import companions_bp
-
+from chat import chat_bp
 
 
 app = Flask(__name__)
 
 app.register_blueprint(companions_bp)
+app.register_blueprint(chat_bp)
 app.register_blueprint(auth.bp)
 app.register_blueprint(recommend.bp)
 app.register_blueprint(trips.bp)
@@ -33,6 +46,8 @@ app.register_blueprint(places_google.bp)
 app.register_blueprint(reviews.bp)
 app.register_blueprint(group_expenses.bp)
 app.register_blueprint(interests.bp)
+app.register_blueprint(assistant.bp)
+
 
 @app.get("/api/health")
 def health():
@@ -54,12 +69,12 @@ def health():
 
 
 @app.errorhandler(404)
-def not_found(error):
+def not_found(_error):
     return jsonify({"error": "Not found"}), 404
 
 
 @app.errorhandler(500)
-def server_error(error):
+def server_error(_error):
     app.logger.exception("Unhandled server error")
 
     return jsonify({"error": "Server error"}), 500
@@ -71,6 +86,7 @@ def initialize_database():
     create_database_indexes()
     ensure_cache_index()
     ensure_review_indexes()
+    ensure_group_indexes()
 
 
 if __name__ == "__main__":
