@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/companion_service.dart';
+import 'companion_chat_screen.dart';
 
 class CompanionRequestsScreen extends StatefulWidget {
   const CompanionRequestsScreen({super.key});
@@ -18,6 +19,19 @@ class _CompanionRequestsScreenState extends State<CompanionRequestsScreen> {
 
   void _reload() => setState(() => _future = CompanionService.getRequests());
 
+  void _openChat(Map<String, dynamic> r) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => CompanionChatScreen(
+                requestId: r['request_id'], name: r['display_name'])));
+  }
+
+  Widget _chatButton(Map<String, dynamic> r) => FilledButton.icon(
+      onPressed: () => _openChat(r),
+      icon: const Icon(Icons.chat),
+      label: const Text('Chat'));
+
   Future<void> _respond(String id, String action) async {
     await CompanionService.respond(id, action);
     _reload();
@@ -26,7 +40,9 @@ class _CompanionRequestsScreenState extends State<CompanionRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Connection Requests')),
+      appBar: AppBar(title: const Text('Connection Requests'), actions: [
+        IconButton(icon: const Icon(Icons.refresh), onPressed: _reload),
+      ]),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snap) {
@@ -49,7 +65,9 @@ class _CompanionRequestsScreenState extends State<CompanionRequestsScreen> {
                                 icon: const Icon(Icons.close, color: Colors.red),
                                 onPressed: () => _respond(r['request_id'], 'reject')),
                           ])
-                        : Text(r['request_status'].toString().toUpperCase()),
+                        : r['request_status'] == 'accepted'
+                            ? _chatButton(r)
+                            : Text(r['request_status'].toString().toUpperCase()),
                   ),
                 )),
             const SizedBox(height: 16),
@@ -59,7 +77,9 @@ class _CompanionRequestsScreenState extends State<CompanionRequestsScreen> {
                   child: ListTile(
                     title: Text(r['display_name']),
                     subtitle: Text(r['destination'] ?? ''),
-                    trailing: Text(r['request_status'].toString().toUpperCase()),
+                    trailing: r['request_status'] == 'accepted'
+                        ? _chatButton(r)
+                        : Text(r['request_status'].toString().toUpperCase()),
                   ),
                 )),
           ]);
