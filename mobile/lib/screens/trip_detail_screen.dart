@@ -9,6 +9,7 @@ import 'stay_food_screen.dart';
 import 'reviews_screen.dart';
 import 'group_expense_screen.dart';
 import 'recommendations_screen.dart';
+import 'map_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -320,6 +321,17 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             ],
           ),
         ),
+        if (places.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.route),
+              label: Text('Day $dayNumber route on map'),
+              onPressed: () => openRoute([
+                for (final p in places) '${p['name']}, ${p['city'] ?? ''}',
+              ]),
+            ),
+          ),
         Card(
           clipBehavior: Clip.antiAlias,
           child: ReorderableListView.builder(

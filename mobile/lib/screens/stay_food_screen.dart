@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/trip_tools_service.dart';
+import 'map_screen.dart';
 
 /// Hotels and restaurants in a city, ranked by our server.
 /// Opened from the trip detail screen.
@@ -166,6 +167,19 @@ class _PlaceListState extends State<_PlaceList>
                   '${line.isEmpty ? '' : '$line\n'}${p['address'] ?? ''}',
                 ),
                 isThreeLine: line.isNotEmpty,
+                trailing: IconButton(
+                  icon: const Icon(Icons.map_outlined),
+                  tooltip: 'Show on map',
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => MapScreen(
+                        initialQuery:
+                            '${p['name']}, ${p['address'] ?? widget.city}',
+                      ),
+                    ),
+                  ),
+                ),
               ),
             );
           },

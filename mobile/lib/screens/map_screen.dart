@@ -6,8 +6,23 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 const _mapsKey = String.fromEnvironment('MAPS_KEY');
 
+/// Opens the visit order as a route in Google Maps.
+Future<void> openRoute(List<String> stops) async {
+  if (stops.isEmpty) return;
+  final list = stops.take(11).toList(); // start, 9 stops, end
+  final url = Uri.https('www.google.com', '/maps/dir/', {
+    'api': '1',
+    if (list.length > 1) 'origin': list.first,
+    'destination': list.last,
+    if (list.length > 2)
+      'waypoints': list.sublist(1, list.length - 1).join('|'),
+  });
+  await launchUrl(url, mode: LaunchMode.externalApplication);
+}
+
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  final String initialQuery;
+  const MapScreen({super.key, this.initialQuery = 'hotels in Ahmedabad'});
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -15,7 +30,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   late final WebViewController _web;
-  final _query = TextEditingController(text: 'hotels in Ahmedabad');
+  late final _query = TextEditingController(text: widget.initialQuery);
   bool _ready = false;
   Map<String, dynamic>? _place;
 

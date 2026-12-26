@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
 import '../utils.dart';
+import 'map_screen.dart';
 
 class _SaveInfo {
   final String name;
@@ -239,6 +240,14 @@ class _ItineraryResultScreenState extends State<ItineraryResultScreen> {
           if (places.isEmpty)
             const Padding(
                 padding: EdgeInsets.all(16), child: Text('Free day')),
+          if (places.isNotEmpty)
+            TextButton.icon(
+              icon: const Icon(Icons.route),
+              label: const Text('View route on map'),
+              onPressed: () => openRoute([
+                for (final p in places) '${p['name']}, ${day['city']}',
+              ]),
+            ),
           for (final p in places)
             ListTile(
               leading: Icon(_slotIcon(p['best_time'] as String?)),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../utils.dart';
 import '../widgets/add_to_trip_sheet.dart';
+import 'map_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -95,14 +96,28 @@ class _SearchScreenState extends State<SearchScreen> {
                 if (bestTime != null) Chip(label: Text('$bestTime')),
               ],
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonalIcon(
-                icon: const Icon(Icons.add),
-                label: const Text('Add to trip'),
-                onPressed: () => showAddToTripSheet(
-                    context, p['_id'] as String, p['name'] as String),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Map'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          MapScreen(initialQuery: '${p['name']}, $place'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add to trip'),
+                  onPressed: () => showAddToTripSheet(
+                      context, p['_id'] as String, p['name'] as String),
+                ),
+              ],
             ),
           ],
         ),

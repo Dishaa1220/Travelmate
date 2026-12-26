@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/companion_service.dart';
 import 'companion_profile_screen.dart';
 import 'companion_requests_screen.dart';
+import 'map_screen.dart';
 
 class CompanionFinderScreen extends StatefulWidget {
   const CompanionFinderScreen({super.key});
@@ -32,6 +33,17 @@ class _CompanionFinderScreenState extends State<CompanionFinderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Find Companions'), actions: [
+        IconButton(
+          icon: const Icon(Icons.place_outlined),
+          tooltip: 'Find a meeting place',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  const MapScreen(initialQuery: 'popular cafes in Ahmedabad'),
+            ),
+          ),
+        ),
         IconButton(
           icon: const Icon(Icons.inbox),
           tooltip: 'Requests',
