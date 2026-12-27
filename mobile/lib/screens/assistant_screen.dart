@@ -178,7 +178,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: DropdownButtonFormField<String?>(
-                value: _tripId,
+                initialValue: _tripId,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Ask about',

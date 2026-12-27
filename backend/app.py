@@ -1,3 +1,4 @@
+
 import os
 
 from dotenv import load_dotenv
@@ -14,6 +15,7 @@ from extensions import (
 from google_places import ensure_cache_index
 from routes.reviews import ensure_review_indexes
 from routes.group_expenses import ensure_group_indexes
+from routes.notifications import ensure_notification_indexes
 
 from routes import (
     auth,
@@ -27,15 +29,19 @@ from routes import (
     group_expenses,
     interests,
     assistant,
+    admin,
+    notifications,
 )
+
 from companions import companions_bp
 from chat import chat_bp
 
-
 app = Flask(__name__)
 
+# Register blueprints
 app.register_blueprint(companions_bp)
 app.register_blueprint(chat_bp)
+
 app.register_blueprint(auth.bp)
 app.register_blueprint(recommend.bp)
 app.register_blueprint(trips.bp)
@@ -47,6 +53,8 @@ app.register_blueprint(reviews.bp)
 app.register_blueprint(group_expenses.bp)
 app.register_blueprint(interests.bp)
 app.register_blueprint(assistant.bp)
+app.register_blueprint(admin.bp)
+app.register_blueprint(notifications.bp)
 
 
 @app.get("/api/health")
@@ -87,6 +95,7 @@ def initialize_database():
     ensure_cache_index()
     ensure_review_indexes()
     ensure_group_indexes()
+    ensure_notification_indexes()
 
 
 if __name__ == "__main__":

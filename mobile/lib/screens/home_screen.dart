@@ -1,10 +1,15 @@
+
+
 import 'package:flutter/material.dart';
 
+import '../services/api_service.dart';
+import '../widgets/notification_bell.dart';
+import 'admin_screen.dart';
 import 'plan_screen.dart';
 import 'profile_screen.dart';
 import 'search_screen.dart';
 import 'trips_screen.dart';
-import 'companion_finder_screen.dart';
+import 'companion_profile_screen.dart';
 import 'assistant_screen.dart';
 import 'map_screen.dart';
 
@@ -19,12 +24,33 @@ class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
   static const _titles = ['Plan', 'Discover', 'My Trips', 'Profile'];
 
+  bool _isAdmin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Succeeds only for admins; the server checks every admin request.
+    ApiService.instance.get('/admin/stats').then((_) {
+      if (mounted) setState(() => _isAdmin = true);
+    }).catchError((_) {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(_titles[_index]),
         actions: [
+          const NotificationBell(),
+          if (_isAdmin)
+            IconButton(
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              tooltip: 'Admin Panel',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminScreen()),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.map_outlined),
             tooltip: 'Maps',
@@ -47,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (_) => const CompanionFinderScreen()),
+                  builder: (_) => const CompanionProfileScreen()),
             ),
           ),
         ],
