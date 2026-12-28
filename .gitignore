@@ -11,5 +11,5 @@ city_geo_cache.backup.json
 *.lnk
 data/
 backend/firebase-service-account.json
-mobile/.flutter-plugins-dependencie
-mobile\secrets.json
+mobile/.flutter-plugins-dependencies
+mobile/secrets.json
