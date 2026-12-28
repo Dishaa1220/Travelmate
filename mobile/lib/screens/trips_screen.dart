@@ -4,6 +4,141 @@ import '../services/api_service.dart';
 import '../utils.dart';
 import 'trip_detail_screen.dart';
 
+/// What the user typed in the trip dialog.
+class _TripForm {
+  final String name;
+  final DateTime? start;
+  final DateTime? end;
+
+  const _TripForm(this.name, this.start, this.end);
+}
+
+Future<DateTime?> _pickDate(
+  BuildContext context, {
+  DateTime? initialDate,
+}) {
+  final now = DateTime.now();
+  final firstDate = DateTime(2020);
+  final lastDate = DateTime(2035);
+
+  DateTime initial = initialDate ?? now;
+
+  if (initial.isBefore(firstDate)) initial = firstDate;
+  if (initial.isAfter(lastDate)) initial = lastDate;
+
+  return showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: firstDate,
+    lastDate: lastDate,
+  );
+}
+
+/// Dialog for creating or editing a trip. It owns its text controller,
+/// so the controller is deleted only after the dialog is fully gone.
+class _TripDialog extends StatefulWidget {
+  final String title;
+  final String submitLabel;
+  final String initialName;
+  final DateTime? initialStart;
+  final DateTime? initialEnd;
+  final bool allowClearDates;
+
+  const _TripDialog({
+    required this.title,
+    required this.submitLabel,
+    this.initialName = '',
+    this.initialStart,
+    this.initialEnd,
+    this.allowClearDates = false,
+  });
+
+  @override
+  State<_TripDialog> createState() => _TripDialogState();
+}
+
+class _TripDialogState extends State<_TripDialog> {
+  late final TextEditingController _name;
+  DateTime? _start;
+  DateTime? _end;
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController(text: widget.initialName);
+    _start = widget.initialStart;
+    _end = widget.initialEnd;
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _name,
+              maxLength: 100,
+              decoration: const InputDecoration(labelText: 'Trip name'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.calendar_today, size: 18),
+              label: Text(_start == null ? 'Start date' : isoDate(_start!)),
+              onPressed: () async {
+                final d = await _pickDate(context, initialDate: _start);
+                if (d != null && mounted) {
+                  setState(() => _start = d);
+                }
+              },
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.calendar_today, size: 18),
+              label: Text(_end == null ? 'End date' : isoDate(_end!)),
+              onPressed: () async {
+                final d = await _pickDate(context, initialDate: _end ?? _start);
+                if (d != null && mounted) {
+                  setState(() => _end = d);
+                }
+              },
+            ),
+            if (widget.allowClearDates)
+              TextButton.icon(
+                onPressed: () => setState(() {
+                  _start = null;
+                  _end = null;
+                }),
+                icon: const Icon(Icons.clear),
+                label: const Text('Clear dates'),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            _TripForm(_name.text.trim(), _start, _end),
+          ),
+          child: Text(widget.submitLabel),
+        ),
+      ],
+    );
+  }
+}
+
 class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
 
@@ -56,113 +191,42 @@ class _TripsScreenState extends State<TripsScreen> {
     }
   }
 
-  Future<DateTime?> _pickDate(
-    BuildContext context, {
-    DateTime? initialDate,
-  }) {
-    final now = DateTime.now();
-    final firstDate = DateTime(2020);
-    final lastDate = DateTime(2035);
-
-    DateTime initial = initialDate ?? now;
-
-    if (initial.isBefore(firstDate)) initial = firstDate;
-    if (initial.isAfter(lastDate)) initial = lastDate;
-
-    return showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
+  /// Returns an error message, or null if the form is fine.
+  String? _validate(_TripForm form) {
+    if (form.name.isEmpty) return 'Please enter a trip name.';
+    if (form.name.length > 100) {
+      return 'Trip name cannot exceed 100 characters.';
+    }
+    final s = form.start;
+    final e = form.end;
+    if (s != null && e != null && e.isBefore(s)) {
+      return 'End date cannot be before the start date.';
+    }
+    return null;
   }
 
   Future<void> _createTrip() async {
-    final nameCtrl = TextEditingController();
-    DateTime? start;
-    DateTime? end;
-
-    final ok = await showDialog<bool>(
+    final form = await showDialog<_TripForm>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('New trip'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                maxLength: 100,
-                decoration: const InputDecoration(
-                  labelText: 'Trip name',
-                ),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.calendar_today, size: 18),
-                label: Text(
-                  start == null ? 'Start date' : isoDate(start!),
-                ),
-                onPressed: () async {
-                  final d = await _pickDate(ctx, initialDate: start);
-                  if (d != null) {
-                    setLocal(() => start = d);
-                  }
-                },
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.calendar_today, size: 18),
-                label: Text(
-                  end == null ? 'End date' : isoDate(end!),
-                ),
-                onPressed: () async {
-                  final d = await _pickDate(ctx, initialDate: end ?? start);
-                  if (d != null) {
-                    setLocal(() => end = d);
-                  }
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Create'),
-            ),
-          ],
-        ),
+      builder: (_) => const _TripDialog(
+        title: 'New trip',
+        submitLabel: 'Create',
       ),
     );
 
-    final name = nameCtrl.text.trim();
-    nameCtrl.dispose();
+    if (form == null || !mounted) return;
 
-    if (ok != true || !mounted) return;
-
-    if (name.isEmpty) {
-      _snack('Please enter a trip name.');
-      return;
-    }
-
-    if (name.length > 100) {
-      _snack('Trip name cannot exceed 100 characters.');
-      return;
-    }
-
-    if (start != null && end != null && end!.isBefore(start!)) {
-      _snack('End date cannot be before the start date.');
+    final problem = _validate(form);
+    if (problem != null) {
+      _snack(problem);
       return;
     }
 
     try {
       await ApiService.instance.post('/trips', {
-        'trip_name': name,
-        'start_date': start == null ? null : isoDate(start!),
-        'end_date': end == null ? null : isoDate(end!),
+        'trip_name': form.name,
+        'start_date': form.start == null ? null : isoDate(form.start!),
+        'end_date': form.end == null ? null : isoDate(form.end!),
       });
 
       await _load();
@@ -180,119 +244,31 @@ class _TripsScreenState extends State<TripsScreen> {
       return;
     }
 
-    final nameCtrl = TextEditingController(
-      text: trip['trip_name']?.toString() ?? '',
-    );
-
-    DateTime? start = DateTime.tryParse(
-      trip['start_date']?.toString() ?? '',
-    );
-
-    DateTime? end = DateTime.tryParse(
-      trip['end_date']?.toString() ?? '',
-    );
-
-    final ok = await showDialog<bool>(
+    final form = await showDialog<_TripForm>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Edit trip'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  maxLength: 100,
-                  decoration: const InputDecoration(
-                    labelText: 'Trip name',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.calendar_today, size: 18),
-                  label: Text(
-                    start == null ? 'Start date' : isoDate(start!),
-                  ),
-                  onPressed: () async {
-                    final d = await _pickDate(
-                      ctx,
-                      initialDate: start,
-                    );
-
-                    if (d != null) {
-                      setLocal(() => start = d);
-                    }
-                  },
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.calendar_today, size: 18),
-                  label: Text(
-                    end == null ? 'End date' : isoDate(end!),
-                  ),
-                  onPressed: () async {
-                    final d = await _pickDate(
-                      ctx,
-                      initialDate: end ?? start,
-                    );
-
-                    if (d != null) {
-                      setLocal(() => end = d);
-                    }
-                  },
-                ),
-                TextButton.icon(
-                  onPressed: () {
-                    setLocal(() {
-                      start = null;
-                      end = null;
-                    });
-                  },
-                  icon: const Icon(Icons.clear),
-                  label: const Text('Clear dates'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Save changes'),
-            ),
-          ],
-        ),
+      builder: (_) => _TripDialog(
+        title: 'Edit trip',
+        submitLabel: 'Save changes',
+        allowClearDates: true,
+        initialName: trip['trip_name']?.toString() ?? '',
+        initialStart: DateTime.tryParse(trip['start_date']?.toString() ?? ''),
+        initialEnd: DateTime.tryParse(trip['end_date']?.toString() ?? ''),
       ),
     );
 
-    final name = nameCtrl.text.trim();
-    nameCtrl.dispose();
+    if (form == null || !mounted) return;
 
-    if (ok != true || !mounted) return;
-
-    if (name.isEmpty) {
-      _snack('Please enter a trip name.');
-      return;
-    }
-
-    if (name.length > 100) {
-      _snack('Trip name cannot exceed 100 characters.');
-      return;
-    }
-
-    if (start != null && end != null && end!.isBefore(start!)) {
-      _snack('End date cannot be before the start date.');
+    final problem = _validate(form);
+    if (problem != null) {
+      _snack(problem);
       return;
     }
 
     try {
       await ApiService.instance.put('/trips/$id', {
-        'trip_name': name,
-        'start_date': start == null ? null : isoDate(start!),
-        'end_date': end == null ? null : isoDate(end!),
+        'trip_name': form.name,
+        'start_date': form.start == null ? null : isoDate(form.start!),
+        'end_date': form.end == null ? null : isoDate(form.end!),
       });
 
       await _load();
