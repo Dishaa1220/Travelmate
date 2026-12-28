@@ -10,6 +10,7 @@ import 'reviews_screen.dart';
 import 'group_expense_screen.dart';
 import 'recommendations_screen.dart';
 import 'map_screen.dart';
+import '../widgets/itinerary_place_card.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final String tripId;
@@ -359,7 +360,9 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               return Material(
                 key: ValueKey(tripPlaceId),
                 color: Colors.transparent,
-                child: ListTile(
+                child: ItineraryPlaceCard(
+                  image: place['image'],
+                  child: ListTile(
                   onTap: () => _openReviews(place),
                   title: Text(
                     place['name']?.toString() ?? 'Unknown place',
@@ -394,6 +397,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                       ),
                     ],
                   ),
+                ),
                 ),
               );
             },

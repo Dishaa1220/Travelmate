@@ -7,6 +7,7 @@ from pymongo.errors import DuplicateKeyError
 from auth_utils import token_required
 from extensions import db
 from geo_utils import city_coords
+from services.wikimedia_image_service import add_images
 
 bp = Blueprint("trips", __name__, url_prefix="/api/trips")
 
@@ -216,6 +217,7 @@ def trip_detail(trip_id):
             {
                 "name": 1,
                 "city": 1,
+                "state": 1,
                 "category": 1,
                 "rating": 1,
                 "entrance_fee_inr": 1,
@@ -251,6 +253,7 @@ def trip_detail(trip_id):
             "place_id": str(place["_id"]),
             "name": place.get("name", "Unknown place"),
             "city": place.get("city"),
+            "state": place.get("state"),
             "category": place.get("category"),
             "rating": place.get("rating"),
             "entrance_fee_inr": place.get("entrance_fee_inr"),
@@ -258,6 +261,8 @@ def trip_detail(trip_id):
             "latitude": lat,
             "longitude": lon,
         })
+
+    add_images([p for day_places in days.values() for p in day_places])
 
     return jsonify({
         "id": str(trip["_id"]),

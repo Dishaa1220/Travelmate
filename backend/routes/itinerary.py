@@ -7,6 +7,7 @@ from flask import Blueprint, g, jsonify, request
 from auth_utils import token_required
 from extensions import db, get_recommender
 from itinerary_engine import PACE, generate_itinerary
+from services.wikimedia_image_service import add_images
 
 
 
@@ -60,6 +61,7 @@ def generate():
     if not result["days"]:
         return jsonify({"error": f"No matching places found for \"{destination}\". "
                                  "Pick a destination from the suggestions."}), 404
+    add_images([p for d in result["days"] for p in d["places"]])
     return jsonify(result)
 
 

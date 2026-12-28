@@ -7,6 +7,7 @@ GET /api/recommendations/next?trip_id=&limit=10
         "Places you may like next". Uses the user's interests and the places in
         their trips (the given trip counts double). Places already in any of
         their trips are never suggested.
+        With trip_id, only places at that trip's destination are returned.
 
 How a place is scored
   55%  how well its category matches (interests count 2, visited places 1, places
@@ -15,6 +16,7 @@ How a place is scored
   bonus for being in a city the user has just visited
 Results are spread over cities (at most 3 per city) so the list is not one town.
 """
+import re
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -121,6 +123,20 @@ def quality(place):
     return rating / 5.0
 
 
+def trip_area(trip, focus_cities):
+    """Mongo filter for places belonging to this trip's destination.
+
+    Uses the trip's destination (a city or a state). Trips made by hand have
+    none, so the cities of the places already in the trip are used instead.
+    """
+    destination = str(trip.get("destination") or "").strip()
+    names = [destination] if destination else sorted(str(c).strip() for c in focus_cities)
+    if not names:
+        return None
+    patterns = [re.compile(f"^{re.escape(n)}$", re.IGNORECASE) for n in names]
+    return {"$or": [{"city": {"$in": patterns}}, {"state": {"$in": patterns}}]}
+
+
 def pick_reason(place, interests, visited_by_category, focus_by_category):
     cat = place.get("category")
     seen = focus_by_category.get(cat) or visited_by_category.get(cat)
@@ -177,21 +193,28 @@ def recommend_next():
                    or [p.get("name") for p in list(visited.values())[:5]],
         "trip_name": trip.get("trip_name") if trip else None,
     }
-    if not weights:
+    # Without a trip we need something to go on. With a trip, the destination is enough.
+    if not weights and not trip:
         return jsonify({"needs_interests": True, "based_on": base, "places": [],
                         "message": "Choose your interests to get suggestions."}), 200
 
-    top = weights.most_common(TOP_CATEGORIES)
-    best = top[0][1]
+    best = max(weights.values(), default=1.0)
     candidates = {}
-    for cat, _ in top:
-        query = {"category": cat, "_id": {"$nin": list(visited_ids)}}
-        for p in db.places.find(query, PROJECTION).sort("rating", -1).limit(PER_CATEGORY):
-            candidates[p["_id"]] = p
+    if trip:
+        # Only places at this trip's destination. Interests just change the order.
+        area = trip_area(trip, focus_cities)
+        if area:
+            query = {**area, "_id": {"$nin": list(visited_ids)}}
+            candidates = {p["_id"]: p for p in db.places.find(query, PROJECTION)}
+    else:
+        for cat, _ in weights.most_common(TOP_CATEGORIES):
+            query = {"category": cat, "_id": {"$nin": list(visited_ids)}}
+            for p in db.places.find(query, PROJECTION).sort("rating", -1).limit(PER_CATEGORY):
+                candidates[p["_id"]] = p
 
     scored = []
     for p in candidates.values():
-        cat_score = weights[p["category"]] / best
+        cat_score = weights[p.get("category")] / best
         bonus = 0.15 if p.get("city") in focus_cities else (0.08 if p.get("city") in visited_cities else 0.0)
         scored.append((0.55 * cat_score + 0.30 * quality(p) + bonus, p))
     scored.sort(key=lambda x: (-x[0], str(x[1]["_id"])))
@@ -199,7 +222,7 @@ def recommend_next():
     results, per_city = [], Counter()
     for score, p in scored:
         city = p.get("city") or ""
-        if per_city[city] >= MAX_PER_CITY:
+        if not trip and per_city[city] >= MAX_PER_CITY:
             continue
         per_city[city] += 1
         results.append({

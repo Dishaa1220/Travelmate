@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../utils.dart';
 import 'map_screen.dart';
+import '../widgets/itinerary_place_card.dart';
 
 class _SaveInfo {
   final String name;
@@ -249,7 +250,9 @@ class _ItineraryResultScreenState extends State<ItineraryResultScreen> {
               ]),
             ),
           for (final p in places)
-            ListTile(
+            ItineraryPlaceCard(
+              image: p['image'],
+              child: ListTile(
               leading: Icon(_slotIcon(p['best_time'] as String?)),
               title: Text(p['name'] as String),
               subtitle: Text(
@@ -265,6 +268,7 @@ class _ItineraryResultScreenState extends State<ItineraryResultScreen> {
                 tooltip: 'Remove',
                 onPressed: () => _remove(day, p),
               ),
+            ),
             ),
         ],
       ),

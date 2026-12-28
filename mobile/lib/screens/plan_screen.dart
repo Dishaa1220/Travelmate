@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
@@ -11,19 +13,6 @@ class PlanScreen extends StatefulWidget {
 }
 
 class _PlanScreenState extends State<PlanScreen> {
-  static const _interests = {
-    'beach': 'Beach',
-    'spiritual': 'Spiritual',
-    'historical': 'Historical',
-    'nature': 'Nature',
-    'wildlife': 'Wildlife',
-    'adventure': 'Adventure',
-    'food': 'Food',
-    'shopping': 'Shopping',
-    'culture': 'Culture',
-    'relaxation': 'Relaxation',
-  };
-
   String _destination = '';
   int _days = 3;
   int _people = 2;
@@ -34,11 +23,58 @@ class _PlanScreenState extends State<PlanScreen> {
   bool _loading = false;
   String? _error;
 
+  List<Map<String, dynamic>> _offered = [];
+  String _interestMessage = 'Choose a destination to see its interests.';
+  Timer? _timer;
+
   @override
   void dispose() {
+    _timer?.cancel();
     _budget.dispose();
     _notes.dispose();
     super.dispose();
+  }
+
+  void _typed(String value) {
+    if (value == _destination) return;
+    _destination = value;
+    _timer?.cancel();
+    setState(() {
+      _offered = [];
+      _selected.clear();
+      _interestMessage = 'Choose a destination to see its interests.';
+    });
+    _timer = Timer(const Duration(milliseconds: 700), _loadInterests);
+  }
+
+  Future<void> _loadInterests() async {
+    _timer?.cancel();
+    final asked = _destination;
+    if (asked.trim().length < 2) return;
+    setState(() => _interestMessage = 'Finding interests...');
+    try {
+      final data = await ApiService.instance.get('/destination-interests',
+          query: {'destination': asked.trim()}) as Map<String, dynamic>;
+      if (!mounted || asked != _destination) return;
+      setState(() {
+        _offered = (data['interests'] as List<dynamic>)
+            .map((i) => Map<String, dynamic>.from(i as Map))
+            .toList();
+        _selected.retainAll(_offered.map((i) => i['key']));
+        if (data['found'] != true) {
+          _interestMessage = '${data['message']}';
+        } else if (_offered.isEmpty) {
+          _interestMessage =
+              'Few places here, so the plan will use the best ones.';
+        } else {
+          _interestMessage = '';
+        }
+      });
+    } catch (e) {
+      if (mounted && asked == _destination) {
+        setState(() => _interestMessage = 'Could not load interests: $e');
+      }
+    }
   }
 
   Widget _stepper(String label, int value, int min, int max,
@@ -117,7 +153,6 @@ class _PlanScreenState extends State<PlanScreen> {
         const SizedBox(height: 4),
         const Text('Tell us what you like and we will build the itinerary.'),
         const SizedBox(height: 16),
-
         Autocomplete<String>(
           optionsBuilder: (TextEditingValue v) async {
             final q = v.text.trim();
@@ -130,12 +165,15 @@ class _PlanScreenState extends State<PlanScreen> {
               return const Iterable<String>.empty();
             }
           },
-          onSelected: (s) => _destination = s,
+          onSelected: (s) {
+            _destination = s;
+            _loadInterests();
+          },
           fieldViewBuilder: (context, controller, focusNode, onSubmit) {
             return TextField(
               controller: controller,
               focusNode: focusNode,
-              onChanged: (v) => _destination = v,
+              onChanged: _typed,
               decoration: const InputDecoration(
                 labelText: 'Where do you want to go?',
                 hintText: 'City or state, e.g. Goa, Jaipur, Kerala',
@@ -146,7 +184,6 @@ class _PlanScreenState extends State<PlanScreen> {
           },
         ),
         const SizedBox(height: 12),
-
         Row(
           children: [
             _stepper('Days', _days, 1, 14, (v) => setState(() => _days = v)),
@@ -154,29 +191,29 @@ class _PlanScreenState extends State<PlanScreen> {
                 (v) => setState(() => _people = v)),
           ],
         ),
-
         const SizedBox(height: 8),
         Text('What are you interested in?',
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
+        if (_interestMessage.isNotEmpty) Text(_interestMessage),
         Wrap(
           spacing: 8,
           runSpacing: 4,
-          children: _interests.entries.map((e) {
-            return FilterChip(
-              label: Text(e.value),
-              selected: _selected.contains(e.key),
-              onSelected: (on) => setState(() {
-                if (on) {
-                  _selected.add(e.key);
-                } else {
-                  _selected.remove(e.key);
-                }
-              }),
-            );
-          }).toList(),
+          children: [
+            for (final i in _offered)
+              FilterChip(
+                label: Text('${i['label']} · ${i['places']}'),
+                selected: _selected.contains(i['key']),
+                onSelected: (on) => setState(() {
+                  if (on) {
+                    _selected.add(i['key'] as String);
+                  } else {
+                    _selected.remove(i['key']);
+                  }
+                }),
+              ),
+          ],
         ),
-
         const SizedBox(height: 16),
         Text('Pace', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -189,7 +226,6 @@ class _PlanScreenState extends State<PlanScreen> {
           selected: {_pace},
           onSelectionChanged: (s) => setState(() => _pace = s.first),
         ),
-
         const SizedBox(height: 16),
         TextField(
           controller: _budget,
@@ -208,14 +244,12 @@ class _PlanScreenState extends State<PlanScreen> {
             border: OutlineInputBorder(),
           ),
         ),
-
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
-
         const SizedBox(height: 20),
         SizedBox(
           height: 52,

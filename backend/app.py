@@ -31,6 +31,7 @@ from routes import (
     assistant,
     admin,
     notifications,
+    destination_interests
 )
 
 from companions import companions_bp
@@ -55,7 +56,7 @@ app.register_blueprint(interests.bp)
 app.register_blueprint(assistant.bp)
 app.register_blueprint(admin.bp)
 app.register_blueprint(notifications.bp)
-
+app.register_blueprint(destination_interests.bp)
 
 @app.get("/api/health")
 def health():
